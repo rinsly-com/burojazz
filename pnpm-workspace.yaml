@@ -9,6 +9,8 @@
 # next/font/google while this floor exists. The floor matters at runtime:
 # undici lands in the deployed Worker bundle via payload.
 overrides:
+  # 2026-12-01: GHSA-5j98-mcp5-4vw2 (high, glob CLI -c) via @opennextjs/aws > @node-minify/core. Build-time only.
+  'glob@>=10.2.0 <10.5.0': 10.5.0
   'undici@>=7.0.0 <7.30.1': 7.30.1
   'postcss@<8.5.23': 8.5.23
   'js-yaml@>=4.0.0 <4.3.2': 4.3.2
