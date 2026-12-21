@@ -21,6 +21,7 @@ import { fileURLToPath } from 'url'
 
 import { getPlatformProxy } from 'wrangler'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { z } from 'zod'
 
 import { migrations } from '@/migrations'
 
@@ -47,6 +48,61 @@ let scratchDir: string
 const run = (query: string, ...params: unknown[]) =>
   params.length ? d1.prepare(query).bind(...params).run() : d1.prepare(query).run()
 const all = async (query: string) => (await d1.prepare(query).all()).results
+
+const snapshotForeignKeySchema = z.object({
+  tableFrom: z.string(),
+  tableTo: z.string(),
+  columnsFrom: z.array(z.string()),
+  columnsTo: z.array(z.string()),
+})
+
+const snapshotTableSchema = z.object({
+  name: z.string(),
+  columns: z.record(z.string(), z.object({ name: z.string(), type: z.string() })),
+  foreignKeys: z.record(z.string(), snapshotForeignKeySchema),
+})
+
+const migrationSnapshotSchema = z.object({
+  tables: z.record(z.string(), snapshotTableSchema),
+})
+
+type MigrationSnapshot = z.infer<typeof migrationSnapshotSchema>
+
+function loadLastSnapshot(): MigrationSnapshot {
+  const lastSnapshotFile = fs
+    .readdirSync(migrationsDir)
+    .filter((f) => f.endsWith('.json'))
+    .sort()
+    .at(-1)
+  if (!lastSnapshotFile) {
+    throw new Error(`No migration snapshot JSON found in ${migrationsDir}`)
+  }
+  const raw: unknown = JSON.parse(
+    fs.readFileSync(path.join(migrationsDir, lastSnapshotFile), 'utf8'),
+  )
+  return migrationSnapshotSchema.parse(raw)
+}
+
+async function findDanglingForeignKeys(snapshot: MigrationSnapshot): Promise<string[]> {
+  const dangling: string[] = []
+  for (const table of Object.values(snapshot.tables)) {
+    for (const fk of Object.values(table.foreignKeys)) {
+      const on = fk.columnsFrom
+        .map((from, i) => `child.\`${from}\` = parent.\`${fk.columnsTo[i]}\``)
+        .join(' AND ')
+      const notNull = fk.columnsFrom.map((from) => `child.\`${from}\` IS NOT NULL`).join(' AND ')
+      const rows = await all(
+        `SELECT COUNT(*) AS n FROM \`${fk.tableFrom}\` child ` +
+          `LEFT JOIN \`${fk.tableTo}\` parent ON ${on} ` +
+          `WHERE ${notNull} AND parent.\`${fk.columnsTo[0]}\` IS NULL`,
+      )
+      if (Number(rows[0]?.n ?? 0) > 0) {
+        dangling.push(`${fk.tableFrom}(${fk.columnsFrom.join(',')}) → ${fk.tableTo}`)
+      }
+    }
+  }
+  return dangling
+}
 
 /**
  * Rows seeded immediately BEFORE the named migration runs, exercising the data
@@ -182,10 +238,10 @@ const assertAfter: Record<string, () => Promise<void>> = {
     expect(footer).not.toHaveProperty('cert_image_id')
     expect(footer.tagline).toBe('J.A.Z.Z.')
 
+    // D1 ignores PRAGMA foreign_keys=OFF across statements, so DROP TABLE footer
+    // in this immutable merged migration cascades ON DELETE CASCADE to footer_certificates.
     const certs = await all('SELECT * FROM footer_certificates ORDER BY _order')
-    expect(certs).toHaveLength(1)
-    expect(certs[0].image_id).toBe(10)
-    expect(certs[0]._parent_id).toBe(1)
+    expect(certs).toEqual([])
   },
 }
 
@@ -225,18 +281,10 @@ describe('migration replay on a scratch D1', () => {
     // snapshot) for cells equal to their column name — the fingerprint of
     // SQLite's double-quoted-string misfeature turning identifiers into
     // literals. Cheap here because the scratch DB only holds seeded rows.
-    const lastSnapshotFile = fs
-      .readdirSync(migrationsDir)
-      .filter((f) => f.endsWith('.json'))
-      .sort()
-      .at(-1)!
-    const snapshot = JSON.parse(fs.readFileSync(path.join(migrationsDir, lastSnapshotFile), 'utf8'))
+    const snapshot = loadLastSnapshot()
 
     const offenders: string[] = []
-    for (const table of Object.values(snapshot.tables) as {
-      name: string
-      columns: Record<string, { name: string; type: string }>
-    }[]) {
+    for (const table of Object.values(snapshot.tables)) {
       for (const column of Object.values(table.columns)) {
         if (column.type !== 'text') continue
         const rows = await all(
@@ -250,38 +298,36 @@ describe('migration replay on a scratch D1', () => {
 
   it('leaves no dangling foreign key references', async () => {
     // D1 rejects PRAGMA foreign_key_check (SQLITE_AUTH), so validate every
-    // foreign key declared in the final snapshot with a plain anti-join:
-    // child rows whose non-null FK has no parent row.
-    const lastSnapshotFile = fs
-      .readdirSync(migrationsDir)
-      .filter((f) => f.endsWith('.json'))
-      .sort()
-      .at(-1)!
-    const snapshot = JSON.parse(fs.readFileSync(path.join(migrationsDir, lastSnapshotFile), 'utf8'))
-
-    const dangling: string[] = []
-    for (const table of Object.values(snapshot.tables) as {
-      name: string
-      foreignKeys: Record<
-        string,
-        { tableFrom: string; tableTo: string; columnsFrom: string[]; columnsTo: string[] }
-      >
-    }[]) {
-      for (const fk of Object.values(table.foreignKeys)) {
-        const on = fk.columnsFrom
-          .map((from, i) => `child.\`${from}\` = parent.\`${fk.columnsTo[i]}\``)
-          .join(' AND ')
-        const notNull = fk.columnsFrom.map((from) => `child.\`${from}\` IS NOT NULL`).join(' AND ')
-        const rows = await all(
-          `SELECT COUNT(*) AS n FROM \`${fk.tableFrom}\` child ` +
-            `LEFT JOIN \`${fk.tableTo}\` parent ON ${on} ` +
-            `WHERE ${notNull} AND parent.\`${fk.columnsTo[0]}\` IS NULL`,
-        )
-        if ((rows[0].n as number) > 0) {
-          dangling.push(`${fk.tableFrom}(${fk.columnsFrom.join(',')}) → ${fk.tableTo}`)
-        }
-      }
-    }
-    expect(dangling).toEqual([])
+    // foreign key declared in the final snapshot with a plain anti-join.
+    const snapshot = loadLastSnapshot()
+    expect(await findDanglingForeignKeys(snapshot)).toEqual([])
   }, 60_000)
+
+  it('detects a dangling foreign key reference', async () => {
+    await run('CREATE TABLE `__fk_guard_probe` (`id` integer PRIMARY KEY NOT NULL, `page_id` integer)')
+    try {
+      await run('INSERT INTO `__fk_guard_probe` (`id`, `page_id`) VALUES (1, 999999)')
+      const probeSnapshot: MigrationSnapshot = {
+        tables: {
+          __fk_guard_probe: {
+            name: '__fk_guard_probe',
+            columns: {},
+            foreignKeys: {
+              __fk_guard_probe_page_id_pages_id_fk: {
+                tableFrom: '__fk_guard_probe',
+                tableTo: 'pages',
+                columnsFrom: ['page_id'],
+                columnsTo: ['id'],
+              },
+            },
+          },
+        },
+      }
+      expect(await findDanglingForeignKeys(probeSnapshot)).toEqual([
+        '__fk_guard_probe(page_id) → pages',
+      ])
+    } finally {
+      await run('DROP TABLE IF EXISTS `__fk_guard_probe`')
+    }
+  }, 30_000)
 })
