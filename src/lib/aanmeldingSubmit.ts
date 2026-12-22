@@ -6,6 +6,7 @@ import {
   SIBLING_TYPE_OPTIONS,
   VORM_VAN_HULP_OPTIONS,
 } from './aanmeldingOptions'
+import { LONG_TEXT_MAX, SHORT_TEXT_MAX, SIBLINGS_MAX } from './aanmeldingLimits'
 
 /**
  * Public POST /api/aanmeldingen/submit body. Same accepted shape as the
@@ -14,8 +15,8 @@ import {
  * throwing. Field values are not returned or logged.
  */
 
-const SHORT = 200
-const LONG = 5000
+const SHORT = SHORT_TEXT_MAX
+const LONG = LONG_TEXT_MAX
 
 const text = z.string().max(SHORT)
 const longText = z.string().max(LONG)
@@ -52,7 +53,7 @@ const submitSchema = z.object({
   vaderAdres: text.optional(),
   vaderEmail: optionalEmail.optional(),
   vaderTelefoon: text.optional(),
-  siblings: z.array(z.unknown()).max(20).optional(),
+  siblings: z.array(z.unknown()).max(SIBLINGS_MAX).optional(),
   redenAanmelden: requiredLongText,
   hulpverleningsgeschiedenis: longText.optional(),
   problematiek: z.array(problematiek).max(PROBLEMATIEK_OPTIONS.length).optional(),
@@ -77,6 +78,7 @@ function siblingsOf(raw: unknown[]): Record<string, unknown>[] | null {
   for (const item of raw) {
     if (!isRecord(item)) continue
     if (item.leeftijd != null && typeof item.leeftijd !== 'string') return null
+    if (typeof item.leeftijd === 'string' && item.leeftijd.length > SHORT) return null
     if (item.type != null && item.type !== '') {
       if (typeof item.type !== 'string' || !siblingType.safeParse(item.type).success) return null
     }

@@ -12,6 +12,7 @@ import {
   VORM_VAN_HULP_OPTIONS,
 } from '@/lib/aanmeldingOptions'
 import { validatePublicUrl } from '@/lib/env'
+import { SIBLINGS_MAX } from '@/lib/aanmeldingLimits'
 import { headerRecord } from '@/lib/headerRecord'
 import {
   BackButton,
@@ -358,6 +359,7 @@ export function AanmeldenForm({
             ))}
             <Button
               type="button"
+              disabled={data.siblings.length >= SIBLINGS_MAX}
               onClick={() => set('siblings', [...data.siblings, { leeftijd: '', type: '' }])}
               className="inline-flex items-center gap-2 self-start text-sm font-semibold text-black transition-colors hover:text-white"
             >

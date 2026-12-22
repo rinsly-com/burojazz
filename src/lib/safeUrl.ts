@@ -1,7 +1,8 @@
 const SAFE_SCHEME = /^(https?:|mailto:|tel:)/i
 
 export function isSafeUrl(url: string): boolean {
-  const trimmed = url.trim()
+  // Browsers strip tab/LF/CR anywhere and C0 controls/space at the ends before parsing.
+  const trimmed = url.replace(/[\t\n\r]/g, '').replace(/^[\u0000-\u0020]+|[\u0000-\u0020]+$/g, '')
   if (trimmed.startsWith('#')) return true
   if (trimmed.startsWith('/')) return !trimmed.startsWith('//') && !trimmed.startsWith('/\\')
   return SAFE_SCHEME.test(trimmed)

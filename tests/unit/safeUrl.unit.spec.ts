@@ -10,6 +10,10 @@ const unsafe = [
   'vbscript:msgbox(1)',
   '//evil.example',
   '/\\evil.example',
+  '/\t/evil.example',
+  '/\n/evil.example',
+  'java\tscript:alert(1)',
+  '\u0000javascript:alert(1)',
 ]
 const safe = ['https://example.com', 'http://example.com', 'mailto:a@b.nl', 'tel:+31612345678', '/aanmelden', '#contact']
 

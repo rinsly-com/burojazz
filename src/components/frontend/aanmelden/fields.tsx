@@ -7,6 +7,8 @@ import { Checkbox } from '@rinsly-com/ui/checkbox'
 import { Field } from '@rinsly-com/ui/field'
 import { Input } from '@rinsly-com/ui/input'
 
+import { LONG_TEXT_MAX, SHORT_TEXT_MAX } from '@/lib/aanmeldingLimits'
+
 import { STEPS } from './formData'
 
 /* -------------------------------------------------------------------------- */
@@ -224,6 +226,7 @@ export function TextField({
         value={value}
         placeholder={placeholder}
         autoComplete={autoComplete}
+        maxLength={SHORT_TEXT_MAX}
         aria-invalid={error ? true : undefined}
         onChange={(e) => onChange(e.target.value)}
         className={`${inputBase} ${error ? 'border-[#f04438]' : ''}`}
@@ -251,6 +254,7 @@ export function TextAreaField({
       <Textarea
         id={id}
         rows={rows}
+        maxLength={LONG_TEXT_MAX}
         value={value}
         placeholder={placeholder}
         aria-invalid={error ? true : undefined}
