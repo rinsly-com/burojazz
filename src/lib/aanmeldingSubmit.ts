@@ -6,6 +6,7 @@ import {
   SIBLING_TYPE_OPTIONS,
   VORM_VAN_HULP_OPTIONS,
 } from './aanmeldingOptions'
+import { LONG_TEXT_MAX, SHORT_TEXT_MAX, SIBLINGS_MAX } from './aanmeldingLimits'
 
 /**
  * Public POST /api/aanmeldingen/submit body. Same accepted shape as the
@@ -14,12 +15,17 @@ import {
  * throwing. Field values are not returned or logged.
  */
 
-const text = z.string()
-const requiredText = z.string().min(1)
+const SHORT = SHORT_TEXT_MAX
+const LONG = LONG_TEXT_MAX
+
+const text = z.string().max(SHORT)
+const longText = z.string().max(LONG)
+const requiredText = text.min(1)
+const requiredLongText = longText.min(1)
 // The client trims before its email regex. Zod's email() does not, so a padded
 // address the wizard accepts would 400 here. Trim first; store the trimmed value.
-const requiredEmail = z.string().trim().pipe(z.email())
-const optionalEmail = z.string().trim().pipe(z.union([z.literal(''), z.email()]))
+const requiredEmail = z.string().trim().max(SHORT).pipe(z.email())
+const optionalEmail = z.string().trim().max(SHORT).pipe(z.union([z.literal(''), z.email()]))
 
 function enumOf(options: { value: string }[]) {
   const values = options.map((option) => option.value)
@@ -47,14 +53,14 @@ const submitSchema = z.object({
   vaderAdres: text.optional(),
   vaderEmail: optionalEmail.optional(),
   vaderTelefoon: text.optional(),
-  siblings: z.array(z.unknown()).optional(),
-  redenAanmelden: requiredText,
-  hulpverleningsgeschiedenis: text.optional(),
-  problematiek: z.array(problematiek).optional(),
-  problematiekOverig: text.optional(),
+  siblings: z.array(z.unknown()).max(SIBLINGS_MAX).optional(),
+  redenAanmelden: requiredLongText,
+  hulpverleningsgeschiedenis: longText.optional(),
+  problematiek: z.array(problematiek).max(PROBLEMATIEK_OPTIONS.length).optional(),
+  problematiekOverig: longText.optional(),
   dsmDiagnoseBekend: z.union([z.literal(''), dsm]).optional(),
-  vormVanHulp: z.array(vormVanHulp).optional(),
-  privacyAkkoord: z.boolean(),
+  vormVanHulp: z.array(vormVanHulp).max(VORM_VAN_HULP_OPTIONS.length).optional(),
+  privacyAkkoord: z.literal(true),
 })
 
 export type SubmitDecision =
@@ -72,6 +78,7 @@ function siblingsOf(raw: unknown[]): Record<string, unknown>[] | null {
   for (const item of raw) {
     if (!isRecord(item)) continue
     if (item.leeftijd != null && typeof item.leeftijd !== 'string') return null
+    if (typeof item.leeftijd === 'string' && item.leeftijd.length > SHORT) return null
     if (item.type != null && item.type !== '') {
       if (typeof item.type !== 'string' || !siblingType.safeParse(item.type).success) return null
     }

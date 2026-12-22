@@ -1,5 +1,7 @@
 import type { Page } from '@/payload-types'
 
+import { isSafeUrl } from '@/lib/safeUrl'
+
 import { Button } from './Button'
 
 /**
@@ -30,7 +32,7 @@ function hashFor(anchor?: string | null): string {
  */
 export function hrefFor(link: LinkFields | null | undefined): string {
   if (!link) return '#'
-  if (link.type === 'external') return link.url || '#'
+  if (link.type === 'external') return link.url && isSafeUrl(link.url) ? link.url : '#'
   const hash = hashFor(link.anchor)
   const page = link.page
   if (page && typeof page === 'object') {

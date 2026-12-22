@@ -7,6 +7,8 @@ import { Checkbox } from '@rinsly-com/ui/checkbox'
 import { Field } from '@rinsly-com/ui/field'
 import { Input } from '@rinsly-com/ui/input'
 
+import { LONG_TEXT_MAX, SHORT_TEXT_MAX } from '@/lib/aanmeldingLimits'
+
 import { STEPS } from './formData'
 
 /* -------------------------------------------------------------------------- */
@@ -158,6 +160,7 @@ type InputProps = {
   type?: 'text' | 'email' | 'tel' | 'date'
   placeholder?: string
   autoComplete?: string
+  maxLength?: number
   /** Extra classes on the field root (width in a flex row, for example). */
   className?: string
   /** Visually hide the label while keeping it associated with the control. */
@@ -211,6 +214,7 @@ export function TextField({
   type = 'text',
   placeholder,
   autoComplete,
+  maxLength = SHORT_TEXT_MAX,
   className,
   labelClassName,
 }: InputProps) {
@@ -224,6 +228,7 @@ export function TextField({
         value={value}
         placeholder={placeholder}
         autoComplete={autoComplete}
+        maxLength={maxLength}
         aria-invalid={error ? true : undefined}
         onChange={(e) => onChange(e.target.value)}
         className={`${inputBase} ${error ? 'border-[#f04438]' : ''}`}
@@ -244,13 +249,14 @@ export function TextAreaField({
   rows = 4,
   className,
   labelClassName,
-}: Omit<InputProps, 'type' | 'autoComplete'> & { rows?: number }) {
+}: Omit<InputProps, 'type' | 'autoComplete' | 'maxLength'> & { rows?: number }) {
   return (
     <Field.Root className={className ?? 'flex flex-col gap-1.5'} invalid={Boolean(error)}>
       <FieldLabelText label={label} required={required} className={labelClassName} htmlFor={id} />
       <Textarea
         id={id}
         rows={rows}
+        maxLength={LONG_TEXT_MAX}
         value={value}
         placeholder={placeholder}
         aria-invalid={error ? true : undefined}

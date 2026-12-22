@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 
 import { authenticated } from '../access/roles'
 import { navLinkFields } from '../fields/link'
+import { validateSafeUrl } from '../lib/safeUrl'
 
 /**
  * Footer — tagline, contact details, menu/info link lists, and copyright.
@@ -132,6 +133,7 @@ export const Footer: GlobalConfig = {
           label: { en: 'URL', nl: 'URL' },
           type: 'text',
           required: true,
+          validate: (value: unknown) => (value ? validateSafeUrl(value) : 'Required'),
         },
       ],
     },
