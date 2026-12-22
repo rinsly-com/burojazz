@@ -6,6 +6,8 @@ export default defineConfig({
   plugins: [tsconfigPaths(), react()],
   test: {
     environment: 'jsdom',
+    // Pinned so an inherited NODE_ENV=production never opens remote D1 bindings.
+    env: { NODE_ENV: 'test' },
     setupFiles: ['./vitest.setup.ts'],
     globalSetup: ['./tests/int/globalSetup.ts'],
     include: ['tests/int/**/*.int.spec.ts'],
