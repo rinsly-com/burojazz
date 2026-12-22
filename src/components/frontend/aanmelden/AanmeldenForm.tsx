@@ -12,7 +12,7 @@ import {
   VORM_VAN_HULP_OPTIONS,
 } from '@/lib/aanmeldingOptions'
 import { validatePublicUrl } from '@/lib/env'
-import { SIBLINGS_MAX } from '@/lib/aanmeldingLimits'
+import { LONG_TEXT_MAX, SIBLINGS_MAX } from '@/lib/aanmeldingLimits'
 import { headerRecord } from '@/lib/headerRecord'
 import {
   BackButton,
@@ -422,6 +422,7 @@ export function AanmeldenForm({
               labelClassName="sr-only"
               className="flex min-w-0 flex-1 flex-col gap-1.5"
               value={data.problematiekOverig}
+              maxLength={LONG_TEXT_MAX}
               placeholder="Overig, namelijk:"
               onChange={(v) => set('problematiekOverig', v)}
             />
