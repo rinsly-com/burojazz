@@ -1,0 +1,37 @@
+version = 1
+name    = "burojazz"
+profile = "next-opennext-payload"
+branches = ["develop", "main"]
+tsconfig = ["tsconfig.json"]
+clustering = "ai"
+
+[scan]
+include = ["src/**", "tests/**", "scripts/**", ".github/workflows/**",
+           "*.config.*", "wrangler*.jsonc", "package.json"]
+exclude = ["src/payload-types.ts", "src/migrations/*.json", "public/**", "**/*.snap"]
+max_file_kb = 400
+
+[[link]]
+package = "@rinsly-com/site-core"
+repo    = "rinsly-com/Core"
+path    = "packages/site-core"
+tag     = "@rinsly-com/site-core@{version}"
+
+[[link]]
+package = "@rinsly-com/ui"
+repo    = "rinsly-com/Core"
+path    = "packages/ui"
+tag     = "@rinsly-com/ui@{version}"
+
+[parts]
+areas = [
+  { name = "rendering",  match = ["src/app/(frontend)/**", "src/components/**", "src/blocks/**", "src/fonts/**"] },
+  { name = "cms",        match = ["src/collections/**", "src/globals/**", "src/fields/**", "src/access/**", "src/payload.config.ts", "src/app/(payload)/**"] },
+  { name = "migrations", match = ["src/migrations/**"], tag = "migration" },
+  { name = "deploy",     match = [".github/workflows/**", "wrangler*.jsonc", "open-next.config.ts"], tag = "deploy" },
+  { name = "endpoints",  match = ["src/endpoints/**"] },
+]
+
+[review]
+owner       = "builder"
+max_context_tokens = 6000
