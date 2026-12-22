@@ -139,6 +139,7 @@ try {
       // Next inlines into the client bundle (see AanmeldenForm's API_BASE).
       // Empty API_BASE would post same-origin to the static host → 405.
       NEXT_PUBLIC_PAYLOAD_API_URL: process.env.NEXT_PUBLIC_PAYLOAD_API_URL || API_URL,
+      NEXT_PUBLIC_MEDIA_CDN_SITE: process.env.NEXT_PUBLIC_MEDIA_CDN_SITE ?? 'burojazz',
       NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --no-deprecation`.trim(),
     },
   })

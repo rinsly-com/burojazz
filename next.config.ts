@@ -23,6 +23,11 @@ const nextConfig: NextConfig = {
   // and without the entry the build fails with "Unknown module type" as soon
   // as its store path changes (e.g. after a lockfile re-resolution).
   transpilePackages: ['@rinsly-com/site-core', '@rinsly-com/ui'],
+  env: {
+    NEXT_PUBLIC_MEDIA_CDN_SITE:
+      process.env.NEXT_PUBLIC_MEDIA_CDN_SITE ??
+      (process.env.NODE_ENV === 'production' ? 'burojazz' : ''),
+  },
   images: {
     // Static export cannot use the Next image optimizer.
     unoptimized: isStatic,
