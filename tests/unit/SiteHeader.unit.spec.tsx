@@ -1,9 +1,31 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { SiteHeader } from '@/components/frontend/SiteHeader'
 
-afterEach(cleanup)
+type ChangeListener = (e: { matches: boolean }) => void
+let mediaListeners: ChangeListener[] = []
+let desktopMatches = false
+
+beforeEach(() => {
+  mediaListeners = []
+  desktopMatches = false
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    media: query,
+    get matches() {
+      return desktopMatches
+    },
+    addEventListener: (_: string, l: ChangeListener) => mediaListeners.push(l),
+    removeEventListener: (_: string, l: ChangeListener) => {
+      mediaListeners = mediaListeners.filter((x) => x !== l)
+    },
+  }))
+})
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
 
 const header = {
   navItems: [{ id: 'a', link: undefined, label: 'Over ons', type: 'custom', url: '#over' }],
@@ -23,10 +45,14 @@ describe('SiteHeader mobile menu', () => {
     expect(toggle().getAttribute('aria-expanded')).toBe('true')
     expect(mobileNav().getAttribute('aria-hidden')).toBe('false')
     expect(document.documentElement.style.overflow).toBe('hidden')
+    expect(document.body.style.overflow).toBe('hidden')
+    expect(document.body.style.overscrollBehavior).toBe('none')
 
     fireEvent.click(screen.getByTestId('mobile-menu-backdrop'))
     expect(toggle().getAttribute('aria-expanded')).toBe('false')
     expect(document.documentElement.style.overflow).toBe('')
+    expect(document.body.style.overflow).toBe('')
+    expect(document.body.style.overscrollBehavior).toBe('')
   })
 
   it('closes on Escape and returns focus to the toggle', () => {
@@ -45,5 +71,25 @@ describe('SiteHeader mobile menu', () => {
     unmount()
     expect(document.documentElement.style.overflow).toBe('clip')
     document.documentElement.style.overflow = ''
+  })
+
+  it('closes and unlocks scroll when the viewport grows to desktop', () => {
+    render(<SiteHeader header={header} />)
+    fireEvent.click(toggle())
+    expect(mediaListeners).toHaveLength(1)
+    act(() => {
+      desktopMatches = true
+      mediaListeners.forEach((l) => l({ matches: true }))
+    })
+    expect(toggle().getAttribute('aria-expanded')).toBe('false')
+    expect(document.body.style.overflow).toBe('')
+    expect(mediaListeners).toHaveLength(0)
+  })
+
+  it('lets taps on the header gutter reach the backdrop', () => {
+    render(<SiteHeader header={header} />)
+    const pill = toggle().closest('.pointer-events-auto')
+    expect(pill).not.toBeNull()
+    expect(pill!.parentElement!.className).toContain('pointer-events-none')
   })
 })

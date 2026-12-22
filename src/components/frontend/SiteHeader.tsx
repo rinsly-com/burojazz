@@ -37,9 +37,17 @@ export function SiteHeader({ header }: SiteHeaderProps) {
 
   useEffect(() => {
     if (!open) return
-    const root = document.documentElement
-    const previousOverflow = root.style.overflow
-    root.style.overflow = 'hidden'
+    const lockedStyles = [document.documentElement.style, document.body.style].map((style) => {
+      const previous = { overflow: style.overflow, overscrollBehavior: style.overscrollBehavior }
+      style.overflow = 'hidden'
+      style.overscrollBehavior = 'none'
+      return { style, previous }
+    })
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    const onViewportChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setOpen(false)
+    }
+    desktop.addEventListener('change', onViewportChange)
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       setOpen(false)
@@ -47,7 +55,8 @@ export function SiteHeader({ header }: SiteHeaderProps) {
     }
     document.addEventListener('keydown', onKeyDown)
     return () => {
-      root.style.overflow = previousOverflow
+      for (const { style, previous } of lockedStyles) Object.assign(style, previous)
+      desktop.removeEventListener('change', onViewportChange)
       document.removeEventListener('keydown', onKeyDown)
     }
   }, [open])
@@ -72,13 +81,13 @@ export function SiteHeader({ header }: SiteHeaderProps) {
         data-testid="mobile-menu-backdrop"
         aria-hidden="true"
         onClick={() => setOpen(false)}
-        className={`fixed inset-0 bg-black/25 backdrop-blur-sm transition-opacity duration-200 ease-out motion-reduce:transition-none lg:hidden ${
+        className={`fixed inset-0 touch-none bg-black/25 backdrop-blur-sm transition-opacity duration-200 ease-out motion-reduce:transition-none lg:hidden ${
           open ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       />
-      <div className="relative mx-auto w-full max-w-[1512px] px-4 py-4 md:px-20 md:py-[21px]">
+      <div className="pointer-events-none relative mx-auto w-full max-w-[1512px] px-4 py-4 md:px-20 md:py-[21px]">
         <div
-          className={`bg-white p-3 shadow-[0px_9px_26.9px_0px_rgba(0,0,0,0.08)] transition-[border-radius] duration-200 ease-out motion-reduce:transition-none md:p-4 ${
+          className={`pointer-events-auto bg-white p-3 shadow-[0px_9px_26.9px_0px_rgba(0,0,0,0.08)] transition-[border-radius] duration-200 ease-out motion-reduce:transition-none md:p-4 ${
             open ? 'rounded-[36px] lg:rounded-[70px]' : 'rounded-[70px]'
           }`}
         >
