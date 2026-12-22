@@ -113,4 +113,19 @@ describe('parseAanmeldingSubmit', () => {
     if (decision.kind !== 'data') return
     expect(decision.data.siblings).toEqual([{ leeftijd: '8', type: 'zus' }])
   })
+
+  it('rejects a body without privacy consent', () => {
+    expect(parseAanmeldingSubmit({ ...toSubmitBody(valid()), privacyAkkoord: false })).toEqual({
+      kind: 'invalid',
+    })
+  })
+
+  it.each([
+    ['an oversized short field', { clientNaam: 'x'.repeat(201) }],
+    ['an oversized long field', { redenAanmelden: 'x'.repeat(5001) }],
+    ['an oversized email', { verwijzerEmail: 'a'.repeat(200) + '@x.nl' }],
+    ['too many siblings', { siblings: Array.from({ length: 21 }, () => ({ leeftijd: '8' })) }],
+  ])('rejects %s', (_label, over) => {
+    expect(parseAanmeldingSubmit({ ...toSubmitBody(valid()), ...over })).toEqual({ kind: 'invalid' })
+  })
 })

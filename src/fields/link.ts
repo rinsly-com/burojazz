@@ -1,5 +1,7 @@
 import type { ArrayField, Field, GroupField, RowField } from 'payload'
 
+import { validateSafeUrl } from '../lib/safeUrl'
+
 /**
  * Reusable link/button field group (pattern from Payload's website template):
  * a label plus either an internal Pages reference (follows the page if its
@@ -53,6 +55,7 @@ const destinationRow = (): RowField => ({
       name: 'url',
       label: { en: 'URL', nl: 'URL' },
       type: 'text',
+      validate: validateSafeUrl,
       admin: {
         width: '60%',
         condition: (_data, siblingData) => siblingData?.type === 'external',

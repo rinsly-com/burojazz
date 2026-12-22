@@ -167,6 +167,13 @@ const nl2 = (v: unknown): string => esc(v).replace(/\n/g, '<br>')
 
 type AanmeldingDoc = Record<string, unknown> & { id: string | number }
 
+export function headerSafeSubject(subject: string): string {
+  return subject
+    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ')
+    .trim()
+    .slice(0, 200)
+}
+
 /** Turn a stored aanmelding into { subject, text, html } for the team email. */
 function buildAanmeldingEmail(doc: AanmeldingDoc): {
   subject: string
@@ -186,7 +193,7 @@ function buildAanmeldingEmail(doc: AanmeldingDoc): {
     .map((s) => `${textOf(s.leeftijd)} — ${labelFor(SIBLING_TYPE_OPTIONS, textOf(s.type))}`.trim())
     .filter((l) => l !== '—')
 
-  const subject = `Nieuwe aanmelding — ${g('clientNaam') || 'onbekend'}`
+  const subject = headerSafeSubject(`Nieuwe aanmelding — ${g('clientNaam') || 'onbekend'}`)
 
   const rows: [string, string][] = [
     ['— Persoonsgegevens', ''],

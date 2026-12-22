@@ -14,12 +14,17 @@ import {
  * throwing. Field values are not returned or logged.
  */
 
-const text = z.string()
-const requiredText = z.string().min(1)
+const SHORT = 200
+const LONG = 5000
+
+const text = z.string().max(SHORT)
+const longText = z.string().max(LONG)
+const requiredText = text.min(1)
+const requiredLongText = longText.min(1)
 // The client trims before its email regex. Zod's email() does not, so a padded
 // address the wizard accepts would 400 here. Trim first; store the trimmed value.
-const requiredEmail = z.string().trim().pipe(z.email())
-const optionalEmail = z.string().trim().pipe(z.union([z.literal(''), z.email()]))
+const requiredEmail = z.string().trim().max(SHORT).pipe(z.email())
+const optionalEmail = z.string().trim().max(SHORT).pipe(z.union([z.literal(''), z.email()]))
 
 function enumOf(options: { value: string }[]) {
   const values = options.map((option) => option.value)
@@ -47,14 +52,14 @@ const submitSchema = z.object({
   vaderAdres: text.optional(),
   vaderEmail: optionalEmail.optional(),
   vaderTelefoon: text.optional(),
-  siblings: z.array(z.unknown()).optional(),
-  redenAanmelden: requiredText,
-  hulpverleningsgeschiedenis: text.optional(),
-  problematiek: z.array(problematiek).optional(),
-  problematiekOverig: text.optional(),
+  siblings: z.array(z.unknown()).max(20).optional(),
+  redenAanmelden: requiredLongText,
+  hulpverleningsgeschiedenis: longText.optional(),
+  problematiek: z.array(problematiek).max(PROBLEMATIEK_OPTIONS.length).optional(),
+  problematiekOverig: longText.optional(),
   dsmDiagnoseBekend: z.union([z.literal(''), dsm]).optional(),
-  vormVanHulp: z.array(vormVanHulp).optional(),
-  privacyAkkoord: z.boolean(),
+  vormVanHulp: z.array(vormVanHulp).max(VORM_VAN_HULP_OPTIONS.length).optional(),
+  privacyAkkoord: z.literal(true),
 })
 
 export type SubmitDecision =
