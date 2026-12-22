@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { slugField } from 'payload'
 
-import { authenticated, reviewerOnly } from '../access/roles'
+import { authenticated, reviewerOnly, publishedOrAuthenticated } from '../access/roles'
 import { pageBlocks } from '../blocks'
 import { enforceWorkflow } from '../hooks/enforceWorkflow'
 import { previewPath } from '../lib/preview'
@@ -45,12 +45,9 @@ export const Pages: CollectionConfig = {
     },
   },
   access: {
-    // Preview environments (dev/accp) render every page's latest edit regardless
-    // of workflow status, so editors always see their changes. Workflow status
-    // only governs what ships to production: the production static build queries
-    // published pages explicitly (see lib/pages.ts + BUILD_STATIC), so unpublished
-    // drafts are previewable but never end up in prod.
-    read: () => true,
+    // accp exposes /api publicly, so drafts must stay behind a session; preview
+    // forwards the editor's cookie (see lib/pages.ts).
+    read: publishedOrAuthenticated,
     create: authenticated,
     update: authenticated,
     delete: reviewerOnly,
