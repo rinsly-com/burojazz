@@ -74,8 +74,8 @@ describe('Pages — access', () => {
   const call = (fn: unknown, user: unknown) =>
     (fn as (a: unknown) => boolean)({ req: { user } })
 
-  it('is publicly readable — the static build fetches it over HTTP', () => {
-    expect(call(Pages.access?.read, null)).toBe(true)
+  it('shows anonymous readers published pages only — the static build fetches them over HTTP', () => {
+    expect(call(Pages.access?.read, null)).toEqual({ _status: { equals: 'published' } })
   })
 
   it.each([
