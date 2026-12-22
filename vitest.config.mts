@@ -6,7 +6,10 @@ export default defineConfig({
   plugins: [tsconfigPaths(), react()],
   test: {
     environment: 'jsdom',
+    // Pinned so an inherited NODE_ENV=production never opens remote D1 bindings.
+    env: { NODE_ENV: 'test' },
     setupFiles: ['./vitest.setup.ts'],
+    globalSetup: ['./tests/int/globalSetup.ts'],
     include: ['tests/int/**/*.int.spec.ts'],
     // Payload int tests each open a miniflare instance against the same local
     // D1; running files in parallel collides on the schema push, so serialize.
