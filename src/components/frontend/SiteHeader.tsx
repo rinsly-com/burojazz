@@ -43,7 +43,7 @@ export function SiteHeader({ header }: SiteHeaderProps) {
       style.overscrollBehavior = 'none'
       return { style, previous }
     })
-    const desktop = window.matchMedia('(min-width: 1024px)')
+    const desktop = window.matchMedia('(min-width: 64rem)')
     const onViewportChange = (e: MediaQueryListEvent) => {
       if (e.matches) setOpen(false)
     }
