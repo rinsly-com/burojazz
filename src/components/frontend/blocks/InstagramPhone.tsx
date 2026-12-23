@@ -23,8 +23,12 @@ type Post = {
  */
 const SCREEN = { left: '40.1%', top: '34.2%', width: '19.4%', height: '24.2%' } as const
 
-/** Matches the phone frame: max-w 560 / 762 across breakpoints. */
-const PHONE_SIZES = '(min-width: 768px) 762px, 560px'
+/**
+ * The phone image is laid out at 166.8% of its frame (max-w 560 / 762), so
+ * the hint describes the image, not the frame: 560 × 1.668 ≈ 934px,
+ * 762 × 1.668 ≈ 1271px, and 167vw while the frame is narrower than 560px.
+ */
+export const PHONE_SIZES = '(min-width: 768px) 1271px, (min-width: 560px) 934px, 167vw'
 
 /** Base URL of the Payload API — empty same-origin in dev, the accp origin in
  *  the static build (same env the aanmelden form uses). */
