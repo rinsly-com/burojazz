@@ -1,3 +1,5 @@
+import { headers } from 'next/headers'
+
 import type { Page } from '@/payload-types'
 
 import { apiOrigin } from './apiOrigin'
@@ -39,9 +41,10 @@ async function fetchPages(query: string): Promise<Page[]> {
   // and the dynamic-server bailout that triggers must propagate (not be swallowed
   // by the catch below) for Next to render this route dynamically.
   const base = await apiOrigin()
+  const cookie = PRODUCTION_BUILD ? null : (await headers()).get('cookie')
   try {
     const res = await fetch(`${base}/api/pages?${query}`, {
-      headers: { accept: 'application/json' },
+      headers: { accept: 'application/json', ...(cookie ? { cookie } : {}) },
     })
     if (!res.ok) {
       logCode('warn', LogCode.PAGES_FETCH_FAILED, { status: res.status })

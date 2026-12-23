@@ -13,10 +13,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Page } from '@/payload-types'
 
-const { apiOrigin, readSnapshot } = vi.hoisted(() => ({
+const { apiOrigin, readSnapshot, requestHeaders } = vi.hoisted(() => ({
   apiOrigin: vi.fn(),
   readSnapshot: vi.fn(),
+  requestHeaders: vi.fn(),
 }))
+
+vi.mock('next/headers', () => ({ headers: requestHeaders }))
 
 vi.mock('../../src/lib/apiOrigin', () => ({ apiOrigin }))
 vi.mock('../../src/lib/contentSnapshot', () => ({ readSnapshot }))
@@ -35,13 +38,17 @@ const env = process.env as unknown as Record<string, string | undefined>
 /** Requests the helper made, in order, as the query string after `/api/pages?`. */
 let queries: string[]
 
+/** Request headers the helper sent, in order. */
+let sentHeaders: Record<string, string>[]
+
 /** Queue one response per fetch call, in order. */
 const respondWith = (...bodies: ({ docs: Page[] } | 'error')[]) => {
   let call = 0
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (url: string) => {
+    vi.fn(async (url: string, init?: { headers?: Record<string, string> }) => {
       queries.push(url.split('/api/pages?')[1] ?? url)
+      sentHeaders.push(init?.headers ?? {})
       const body = bodies[call++]
       if (body === 'error') return { ok: false, status: 500 } as unknown as Response
       return { ok: true, json: async () => body } as unknown as Response
@@ -62,6 +69,8 @@ async function loadPages(mode: 'build' | 'preview') {
 
 beforeEach(() => {
   queries = []
+  sentHeaders = []
+  requestHeaders.mockResolvedValue(new Headers())
   apiOrigin.mockResolvedValue(ORIGIN)
   readSnapshot.mockResolvedValue(null)
 })
@@ -69,6 +78,28 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals()
   delete env.BUILD_STATIC
+})
+
+describe('preview session forwarding', () => {
+  it('forwards the editor cookie so draft reads pass Pages access control', async () => {
+    requestHeaders.mockResolvedValue(new Headers({ cookie: 'payload-token=abc' }))
+    respondWith({ docs: [] }, { docs: [] })
+
+    const { getRenderablePages } = await loadPages('preview')
+    await getRenderablePages()
+
+    expect(sentHeaders.every((h) => h.cookie === 'payload-token=abc')).toBe(true)
+  })
+
+  it('sends no cookie from the static production build', async () => {
+    requestHeaders.mockResolvedValue(new Headers({ cookie: 'payload-token=abc' }))
+    respondWith({ docs: [] })
+
+    const { getRenderablePages } = await loadPages('build')
+    await getRenderablePages()
+
+    expect(sentHeaders[0]?.cookie).toBeUndefined()
+  })
 })
 
 describe('getRenderablePages — preview (accp / dev)', () => {

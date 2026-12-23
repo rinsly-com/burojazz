@@ -1,7 +1,7 @@
 import type { CollectionConfig, PayloadRequest } from 'payload'
 import { withTurnstile } from '@rinsly-com/site-core/lib/turnstile'
 
-import { authenticated, adminOnly } from '../access/roles'
+import { adminOnly, reviewerOnly } from '../access/roles'
 import { parseAanmeldingSubmit } from '../lib/aanmeldingSubmit'
 import { sendAanmeldingNotification, sendAanmeldingConfirmation } from '../lib/email'
 import { LogCode, logCode } from '../lib/logCode'
@@ -28,12 +28,12 @@ const options = (list: { value: string; label: string }[]) =>
  * Aanmeldingen — submissions from the public "Direct aanmelden" intake wizard.
  *
  * The public static site cannot create rows directly (create access is locked
- * to signed-in staff); instead it POSTs to the unauthenticated custom endpoint
+ * to admins); instead it POSTs to the unauthenticated custom endpoint
  * `/api/aanmeldingen/submit`, which drops honeypot spam and creates the row with
  * `overrideAccess`. An afterChange hook then emails the team (see src/lib/email).
  *
  * The data is sensitive (youth-care intake incl. health/DSM info), so it is
- * stored in the team's own D1 and only readable by authenticated staff.
+ * stored in the team's own D1 and only readable by reviewers and admins.
  */
 export const Aanmeldingen: CollectionConfig = {
   slug: 'aanmeldingen',
@@ -46,9 +46,9 @@ export const Aanmeldingen: CollectionConfig = {
   access: {
     // Public creation goes through the /submit endpoint (overrideAccess); the
     // REST create route itself stays staff-only.
-    create: authenticated,
-    read: authenticated,
-    update: authenticated,
+    create: adminOnly,
+    read: reviewerOnly,
+    update: reviewerOnly,
     delete: adminOnly,
   },
   fields: [

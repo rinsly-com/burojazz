@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 
 import { scrollToAnchor } from '@/components/frontend/ui/AnchorLink'
 import { ArrowIcon } from '@/components/frontend/ui/ArrowIcon'
@@ -33,18 +34,38 @@ function toNavItem(link: LinkFields, key: string): NavItem | null {
  */
 export function SiteHeader({ header }: SiteHeaderProps) {
   const [open, setOpen] = useState(false)
-  const pillRef = useRef<HTMLDivElement>(null)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const pathname = usePathname()
+  const [openedOnPath, setOpenedOnPath] = useState(pathname)
+  if (pathname !== openedOnPath) {
+    setOpenedOnPath(pathname)
+    setOpen(false)
+  }
 
-  // Close the open mobile menu when clicking/tapping outside the pill.
   useEffect(() => {
     if (!open) return
-    const onPointerDown = (e: PointerEvent) => {
-      if (pillRef.current && !pillRef.current.contains(e.target as Node)) {
-        setOpen(false)
-      }
+    const lockedStyles = [document.documentElement.style, document.body.style].map((style) => {
+      const previous = { overflow: style.overflow, overscrollBehavior: style.overscrollBehavior }
+      style.overflow = 'hidden'
+      style.overscrollBehavior = 'none'
+      return { style, previous }
+    })
+    const desktop = window.matchMedia('(min-width: 64rem)')
+    const onViewportChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setOpen(false)
     }
-    document.addEventListener('pointerdown', onPointerDown)
-    return () => document.removeEventListener('pointerdown', onPointerDown)
+    desktop.addEventListener('change', onViewportChange)
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      toggleRef.current?.focus()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      for (const { style, previous } of lockedStyles) Object.assign(style, previous)
+      desktop.removeEventListener('change', onViewportChange)
+      document.removeEventListener('keydown', onKeyDown)
+    }
   }, [open])
 
   const navItems = (header?.navItems ?? [])
@@ -63,15 +84,27 @@ export function SiteHeader({ header }: SiteHeaderProps) {
 
   return (
     <header className="fixed inset-x-0 top-0 z-40">
-      <div className="mx-auto w-full max-w-[1512px] px-4 py-4 md:px-20 md:py-[21px]">
+      <div
+        data-testid="mobile-menu-backdrop"
+        aria-hidden="true"
+        onClick={() => setOpen(false)}
+        className={`fixed inset-0 touch-none bg-black/25 backdrop-blur-sm transition-opacity duration-200 ease-out motion-reduce:transition-none lg:hidden ${
+          open ? 'opacity-100' : 'pointer-events-none opacity-0'
+        }`}
+      />
+      <div className="pointer-events-none relative mx-auto w-full max-w-[1512px] px-4 py-4 md:px-20 md:py-[21px]">
         <div
-          ref={pillRef}
-          className={`bg-white p-3 shadow-[0px_9px_26.9px_0px_rgba(0,0,0,0.08)] md:p-4 ${
+          className={`pointer-events-auto bg-white p-3 shadow-[0px_9px_26.9px_0px_rgba(0,0,0,0.08)] transition-[border-radius] duration-200 ease-out motion-reduce:transition-none md:p-4 ${
             open ? 'rounded-[36px] lg:rounded-[70px]' : 'rounded-[70px]'
           }`}
         >
           <div className="flex items-center justify-between">
-            <Link href="/" aria-label="Buro J.A.Z.Z. home" className="shrink-0">
+            <Link
+              href="/"
+              aria-label="Buro J.A.Z.Z. home"
+              className="shrink-0"
+              onClick={() => setOpen(false)}
+            >
               <Media
                 resource={header?.logo}
                 fallbackSrc="/images/header-hero/logo.svg"
@@ -111,6 +144,7 @@ export function SiteHeader({ header }: SiteHeaderProps) {
             )}
 
             <button
+              ref={toggleRef}
               type="button"
               className="inline-flex size-11 items-center justify-center rounded-full text-ink transition-colors hover:text-brand lg:hidden"
               aria-expanded={open}
@@ -140,12 +174,21 @@ export function SiteHeader({ header }: SiteHeaderProps) {
             </button>
           </div>
 
-          {open && (
+          <div
+            className={`grid transition-[grid-template-rows,opacity,transform] duration-200 ease-out motion-reduce:transition-none lg:hidden ${
+              open
+                ? 'grid-rows-[1fr] translate-y-0 opacity-100'
+                : 'grid-rows-[0fr] -translate-y-1 opacity-0'
+            }`}
+          >
             <nav
               id="mobile-menu"
               aria-label="Hoofdmenu mobiel"
-              className="flex flex-col gap-1 px-3 pb-4 pt-2 lg:hidden"
+              aria-hidden={!open}
+              inert={!open}
+              className="flex min-h-0 flex-col gap-1 overflow-hidden px-3"
             >
+              <div className="h-2 shrink-0" />
               {navItems.map((item) => (
                 <Link
                   key={item.key}
@@ -174,8 +217,9 @@ export function SiteHeader({ header }: SiteHeaderProps) {
                   <ArrowIcon />
                 </Link>
               )}
+              <div className="h-4 shrink-0" />
             </nav>
-          )}
+          </div>
         </div>
       </div>
     </header>

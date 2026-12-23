@@ -75,6 +75,7 @@
     // Turnstile siteverify hostnames (no localhost in production).
     // Secret: wrangler secret put TURNSTILE_SECRET
     "TURNSTILE_HOSTNAMES": "burojazz.nl,www.burojazz.nl,burojazz.com,www.burojazz.com,accp.burojazz.com",
+    "NEXT_PUBLIC_MEDIA_CDN_SITE": "burojazz",
   },
   // Media storage. Originals are stored in R2 and served by this worker at
   // /api/media/file/<filename>; payload.config.ts activates the R2 storage

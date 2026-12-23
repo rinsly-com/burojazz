@@ -136,3 +136,23 @@ describe('srcWidthFromSizes', () => {
     expect(srcWidthFromSizes('(min-width: 768px) 398px, 100vw')).toBe(2048)
   })
 })
+
+describe('cfImageSrc — Media CDN (NEXT_PUBLIC_MEDIA_CDN_SITE=burojazz)', () => {
+  it('routes /api/media/file/* through https://cdn.rinsly.com/burojazz/* and reports mediaCdnOrigin()', async () => {
+    vi.resetModules()
+    vi.stubEnv('PAYLOAD_API_URL', 'https://accp.burojazz.com')
+    vi.stubEnv('NEXT_PUBLIC_MEDIA_CDN_SITE', 'burojazz')
+    const { cfImageSrc, mediaCdnOrigin } = await import('@rinsly-com/site-core/lib/image')
+
+    expect(mediaCdnOrigin()).toBe('https://cdn.rinsly.com')
+    expect(cfImageSrc('/api/media/file/foto.jpg', { width: 828 })).toBe(
+      'https://cdn.rinsly.com/burojazz/foto.jpg?w=828&q=75',
+    )
+    expect(
+      cfImageSrc('https://accp.burojazz.com/api/media/file/foto.jpg', { width: 1200, quality: 85 }),
+    ).toBe('https://cdn.rinsly.com/burojazz/foto.jpg?w=1200&q=85')
+    expect(cfImageSrc('/api/media/file/logo.svg', { width: 1600 })).toBe(
+      'https://cdn.rinsly.com/burojazz/logo.svg',
+    )
+  })
+})

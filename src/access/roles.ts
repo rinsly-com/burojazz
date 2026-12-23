@@ -20,6 +20,12 @@ export const isAuthenticated = (user: User | null | undefined): boolean => Boole
 export const authenticated: Access = ({ req: { user } }) => isAuthenticated(user as User)
 export const reviewerOnly: Access = ({ req: { user } }) => isReviewer(user as User)
 export const adminOnly: Access = ({ req: { user } }) => isAdmin(user as User)
+export const publishedOrAuthenticated: Access = ({ req: { user } }) =>
+  isAuthenticated(user as User) || { _status: { equals: 'published' } }
+export const reviewerOrOwnAuthor: Access = ({ req: { user } }) => {
+  if (isReviewer(user as User)) return true
+  return user ? { author: { equals: user.id } } : false
+}
 
 // ---- Field-level access helpers ----
 export const adminFieldOnly: FieldAccess = ({ req: { user } }) => isAdmin(user as User)

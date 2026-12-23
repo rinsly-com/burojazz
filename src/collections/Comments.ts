@@ -1,6 +1,8 @@
 import type { CollectionConfig } from 'payload'
 
-import { authenticated, reviewerOnly } from '../access/roles'
+import type { Comment } from '@/payload-types'
+
+import { authenticated, reviewerOnly, reviewerOrOwnAuthor } from '../access/roles'
 
 /**
  * Comments — PR-style review threads on a page's pending changes. Each comment
@@ -22,7 +24,7 @@ export const Comments: CollectionConfig = {
   access: {
     read: authenticated,
     create: authenticated,
-    update: authenticated,
+    update: reviewerOrOwnAuthor,
     delete: reviewerOnly,
   },
   fields: [
@@ -39,6 +41,7 @@ export const Comments: CollectionConfig = {
       label: { en: 'Version ID', nl: 'Versie-ID' },
       type: 'text',
       index: true,
+      access: { update: () => false },
       admin: {
         readOnly: true,
         description: {
@@ -69,6 +72,7 @@ export const Comments: CollectionConfig = {
       label: { en: 'Author', nl: 'Auteur' },
       type: 'relationship',
       relationTo: 'users',
+      access: { update: () => false },
       admin: { readOnly: true },
     },
     {
@@ -93,9 +97,14 @@ export const Comments: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [
-      ({ data, operation, req }) => {
+      ({ data, operation, originalDoc, req }) => {
         if (operation === 'create' && req.user) {
           data.author = req.user.id
+        }
+        if (operation === 'update' && originalDoc) {
+          const original = originalDoc as Comment
+          data.author = original.author
+          data.versionId = original.versionId
         }
         return data
       },
