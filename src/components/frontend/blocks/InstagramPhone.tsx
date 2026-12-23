@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from 'react'
 
-import { Media, type MediaResource } from '@rinsly-com/site-core/ui'
+import { type MediaResource } from '@rinsly-com/site-core/ui'
+import { Media } from '@/components/frontend/ui/Media'
 
 import { validatePublicUrl } from '@/lib/env'
 import { LogCode, logCode } from '@/lib/logCode'
 import { instagramClientPostSchema } from '@/lib/instagramPost'
+import { staticCdn } from '@/lib/staticCdn'
 
 type Post = {
   permalink: string
@@ -21,8 +23,12 @@ type Post = {
  */
 const SCREEN = { left: '40.1%', top: '34.2%', width: '19.4%', height: '24.2%' } as const
 
-/** Matches the phone frame: max-w 560 / 762 across breakpoints. */
-const PHONE_SIZES = '(min-width: 768px) 762px, 560px'
+/**
+ * The phone image is laid out at 166.8% of its frame (max-w 560 / 762), so
+ * the hint describes the image, not the frame: 560 × 1.668 ≈ 934px,
+ * 762 × 1.668 ≈ 1271px, and 167vw while the frame is narrower than 560px.
+ */
+export const PHONE_SIZES = '(min-width: 768px) 1271px, (min-width: 560px) 934px, 167vw'
 
 /** Base URL of the Payload API — empty same-origin in dev, the accp origin in
  *  the static build (same env the aanmelden form uses). */
@@ -38,13 +44,12 @@ const API_BASE = validatePublicUrl(
  * failure — integration unconfigured, network error, no posts — leaves the
  * static mockup exactly as-is.
  *
- * Uses `<Media>` so CMS uploads get a sized CF srcset and the /public PNG
- * fallback gets `<picture>` AVIF/WebP siblings (phone-hand.png was 332 KB;
- * phone-hand.avif is ~20 KB).
+ * Uses `<Media>` so CMS uploads and the CDN design fallback both get a
+ * sized srcset (the full phone-hand.png is 332 KB).
  */
 export function InstagramPhone({
   resource,
-  fallbackSrc = '/images/social/phone-hand.png',
+  fallbackSrc = staticCdn('static-social-phone-hand.png'),
   live,
   handle,
 }: {
@@ -101,7 +106,12 @@ export function InstagramPhone({
             rel="noopener noreferrer"
             aria-label={`Meest recente Instagram-post van ${handle}`}
             className="absolute block overflow-hidden"
-            style={{ left: SCREEN.left, top: SCREEN.top, width: SCREEN.width, height: SCREEN.height }}
+            style={{
+              left: SCREEN.left,
+              top: SCREEN.top,
+              width: SCREEN.width,
+              height: SCREEN.height,
+            }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

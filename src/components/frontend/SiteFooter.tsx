@@ -1,9 +1,10 @@
 import { AnchorLink } from '@/components/frontend/ui/AnchorLink'
 import { hrefFor, type LinkFields } from '@/components/frontend/ui/CMSLink'
 import { Icon } from '@/components/frontend/ui/Icon'
-import { Media } from '@rinsly-com/site-core/ui'
+import { Media } from '@/components/frontend/ui/Media'
 import type { Footer } from '@/payload-types'
 import { cmsText } from '@rinsly-com/site-core'
+import { staticCdn } from '@/lib/staticCdn'
 
 type Props = {
   footer: Footer | null
@@ -38,9 +39,9 @@ const FALLBACK_INFO: LinkItem[] = [
 /** Icon + display name per platform. The CMS stores only the platform + URL;
  *  the icon follows the platform so editors never manage icon assets. */
 const SOCIAL_PLATFORMS = {
-  instagram: { name: 'Instagram', icon: '/images/footer/social-1.svg' },
-  linkedin: { name: 'LinkedIn', icon: '/images/footer/social-2.svg' },
-  facebook: { name: 'Facebook', icon: '/images/footer/social-3.svg' },
+  instagram: { name: 'Instagram', icon: staticCdn('static-footer-social-1.svg') },
+  linkedin: { name: 'LinkedIn', icon: staticCdn('static-footer-social-2.svg') },
+  facebook: { name: 'Facebook', icon: staticCdn('static-footer-social-3.svg') },
 } as const
 
 type SocialItem = { name: string; href: string; icon: string }
@@ -88,7 +89,10 @@ function ColumnHeading({ children }: { children: string }) {
  * fading "BURO J.A.Z.Z." wordmark above the copyright line.
  */
 export function SiteFooter({ footer }: Props) {
-  const tagline = cmsText(footer?.tagline, 'J.A.Z.Z. – Jeugdhulp en Ambulante Zorg met Zorgzaamheid.')
+  const tagline = cmsText(
+    footer?.tagline,
+    'J.A.Z.Z. – Jeugdhulp en Ambulante Zorg met Zorgzaamheid.',
+  )
   const email = cmsText(footer?.email, 'contact@burojazz.nl')
   const phone = cmsText(footer?.phone, '+31 6 55202233')
   const address = cmsText(footer?.address, 'Vlasakker 24, 3417 XT, Montfoort')
@@ -97,8 +101,10 @@ export function SiteFooter({ footer }: Props) {
   const addressCity = addressRest.join(',').trim()
   const menuItems = footer?.menuItems?.length ? footer.menuItems : FALLBACK_MENU
   const infoLinks = footer?.infoLinks?.length ? footer.infoLinks : FALLBACK_INFO
-  const copyright =
-    cmsText(footer?.copyright, 'Copyright © Buro J.A.Z.Z. 2026 –– Alle rechten voorbehouden.')
+  const copyright = cmsText(
+    footer?.copyright,
+    'Copyright © Buro J.A.Z.Z. 2026 –– Alle rechten voorbehouden.',
+  )
   const socials: SocialItem[] = footer?.socials?.length
     ? footer.socials.flatMap((s) => {
         const platform = s.platform ? SOCIAL_PLATFORMS[s.platform] : undefined
@@ -118,13 +124,15 @@ export function SiteFooter({ footer }: Props) {
             <div className="flex max-w-[275px] flex-col items-start gap-6">
               <Media
                 resource={footer?.logo}
-                fallbackSrc="/images/footer/logo.svg"
+                fallbackSrc={staticCdn('static-footer-logo.svg')}
                 alt="Buro J.A.Z.Z. logo"
                 fit="contain"
                 sizes="71px"
                 className="size-[71px]"
               />
-              {tagline && <p className="text-sm font-medium leading-[1.4] tracking-[-0.01em]">{tagline}</p>}
+              {tagline && (
+                <p className="text-sm font-medium leading-[1.4] tracking-[-0.01em]">{tagline}</p>
+              )}
             </div>
 
             {/* Link columns */}
@@ -134,35 +142,35 @@ export function SiteFooter({ footer }: Props) {
                 <ColumnHeading>Contact</ColumnHeading>
                 <ul className="flex flex-col gap-3.5">
                   {email && (
-                  <li>
-                    <a
-                      href={`mailto:${email}`}
-                      className="flex items-center gap-2 text-sm font-medium leading-[1.16] tracking-[-0.01em] transition-opacity hover:opacity-80"
-                    >
-                      <Icon fallback="IconMail" size={24} stroke={1.5} className="shrink-0" />
-                      {email}
-                    </a>
-                  </li>
+                    <li>
+                      <a
+                        href={`mailto:${email}`}
+                        className="flex items-center gap-2 text-sm font-medium leading-[1.16] tracking-[-0.01em] transition-opacity hover:opacity-80"
+                      >
+                        <Icon fallback="IconMail" size={24} stroke={1.5} className="shrink-0" />
+                        {email}
+                      </a>
+                    </li>
                   )}
                   {phone && (
-                  <li>
-                    <a
-                      href={`tel:${phone.replace(/\s+/g, '')}`}
-                      className="flex items-center gap-2 text-sm font-medium leading-[1.16] tracking-[-0.01em] transition-opacity hover:opacity-80"
-                    >
-                      <Icon fallback="IconPhone" size={24} stroke={1.5} className="shrink-0" />
-                      {phone}
-                    </a>
-                  </li>
+                    <li>
+                      <a
+                        href={`tel:${phone.replace(/\s+/g, '')}`}
+                        className="flex items-center gap-2 text-sm font-medium leading-[1.16] tracking-[-0.01em] transition-opacity hover:opacity-80"
+                      >
+                        <Icon fallback="IconPhone" size={24} stroke={1.5} className="shrink-0" />
+                        {phone}
+                      </a>
+                    </li>
                   )}
                   {address && (
-                  <li className="flex items-start gap-2 text-sm font-medium leading-[1.4] tracking-[-0.01em]">
-                    <Icon fallback="IconMapPin" size={24} stroke={1.5} className="shrink-0" />
-                    <span className="flex flex-col">
-                      <span>{addressStreet.trim()},</span>
-                      {addressCity && <span>{addressCity}</span>}
-                    </span>
-                  </li>
+                    <li className="flex items-start gap-2 text-sm font-medium leading-[1.4] tracking-[-0.01em]">
+                      <Icon fallback="IconMapPin" size={24} stroke={1.5} className="shrink-0" />
+                      <span className="flex flex-col">
+                        <span>{addressStreet.trim()},</span>
+                        {addressCity && <span>{addressCity}</span>}
+                      </span>
+                    </li>
                   )}
                 </ul>
               </div>
@@ -203,7 +211,7 @@ export function SiteFooter({ footer }: Props) {
                       >
                         <Media
                           resource={cert.image}
-                          fallbackSrc="/images/footer/kiwa-iso9001.png"
+                          fallbackSrc={staticCdn('static-footer-kiwa-iso9001.png')}
                           alt="Certificaat"
                           fit="contain"
                           sizes="90px"
@@ -215,7 +223,7 @@ export function SiteFooter({ footer }: Props) {
                     <div className="flex size-[109px] items-center justify-center overflow-hidden rounded-xl border border-ink/10 bg-white">
                       <Media
                         resource={null}
-                        fallbackSrc="/images/footer/kiwa-iso9001.png"
+                        fallbackSrc={staticCdn('static-footer-kiwa-iso9001.png')}
                         alt="Kiwa Certified ISO 9001"
                         fit="contain"
                         sizes="90px"
@@ -255,7 +263,9 @@ export function SiteFooter({ footer }: Props) {
           >
             BURO J.A.Z.Z.
           </p>
-          {copyright && <p className="pb-6 text-center text-sm font-medium leading-[1.5]">{copyright}</p>}
+          {copyright && (
+            <p className="pb-6 text-center text-sm font-medium leading-[1.5]">{copyright}</p>
+          )}
         </div>
       </div>
     </footer>

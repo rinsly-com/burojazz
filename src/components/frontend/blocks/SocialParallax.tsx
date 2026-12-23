@@ -5,7 +5,9 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useRef } from 'react'
 
-import { Media, type MediaResource } from '@rinsly-com/site-core/ui'
+import { type MediaResource } from '@rinsly-com/site-core/ui'
+import { Media } from '@/components/frontend/ui/Media'
+import { staticCdn } from '@/lib/staticCdn'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
@@ -75,16 +77,19 @@ export function SocialParallax({ photos }: { photos?: Photos }) {
       <div data-parallax="-85" className="absolute left-[-2%] top-[8%] z-20 hidden w-[9%] sm:block">
         <Media
           resource={photos?.toys}
-          fallbackSrc="/images/social/photo-toys.jpg"
+          fallbackSrc={staticCdn('static-social-photo-toys.jpg')}
           alt=""
           sizes="9vw"
           className={`w-full rotate-2 rounded-[24px] ${SHADOW}`}
         />
       </div>
-      <div data-parallax="-62" className="absolute left-[8%] top-[16%] z-20 hidden w-[14%] sm:block">
+      <div
+        data-parallax="-62"
+        className="absolute left-[8%] top-[16%] z-20 hidden w-[14%] sm:block"
+      >
         <Media
           resource={photos?.gym}
-          fallbackSrc="/images/social/photo-gym.jpg"
+          fallbackSrc={staticCdn('static-social-photo-gym.jpg')}
           alt=""
           sizes="14vw"
           className={`aspect-[3/4] w-full -rotate-[15deg] rounded-[24px] ${SHADOW}`}
@@ -92,19 +97,25 @@ export function SocialParallax({ photos }: { photos?: Photos }) {
       </div>
 
       {/* Right snapshots — boxing sits most inward, so it drifts slowest. */}
-      <div data-parallax="-48" className="absolute right-[13%] top-[17%] z-20 hidden w-[19%] sm:block">
+      <div
+        data-parallax="-48"
+        className="absolute right-[13%] top-[17%] z-20 hidden w-[19%] sm:block"
+      >
         <Media
           resource={photos?.boxing}
-          fallbackSrc="/images/social/photo-boxing.png"
+          fallbackSrc={staticCdn('static-social-photo-boxing.png')}
           alt=""
           sizes="19vw"
           className="w-full"
         />
       </div>
-      <div data-parallax="-85" className="absolute right-[4%] top-[-4%] z-20 hidden w-[12%] sm:block">
+      <div
+        data-parallax="-85"
+        className="absolute right-[4%] top-[-4%] z-20 hidden w-[12%] sm:block"
+      >
         <Media
           resource={photos?.figures}
-          fallbackSrc="/images/social/photo-figures.jpg"
+          fallbackSrc={staticCdn('static-social-photo-figures.jpg')}
           alt=""
           sizes="12vw"
           className={`aspect-[3/4] w-full rotate-[15deg] rounded-[24px] ${SHADOW}`}
@@ -119,7 +130,7 @@ export function SocialParallax({ photos }: { photos?: Photos }) {
       >
         <Media
           resource={photos?.arrow}
-          fallbackSrc="/images/social/arrow-doodle.svg"
+          fallbackSrc={staticCdn('static-social-arrow-doodle.svg')}
           alt=""
           fit="contain"
           sizes="(min-width: 1024px) 6vw, 1px"
