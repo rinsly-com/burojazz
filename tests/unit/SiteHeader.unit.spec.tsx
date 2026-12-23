@@ -1,6 +1,9 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+let mockPathname = '/'
+vi.mock('next/navigation', () => ({ usePathname: () => mockPathname }))
+
 import { SiteHeader } from '@/components/frontend/SiteHeader'
 
 type ChangeListener = (e: { matches: boolean }) => void
@@ -10,6 +13,7 @@ let desktopMatches = false
 beforeEach(() => {
   mediaListeners = []
   desktopMatches = false
+  mockPathname = '/'
   vi.stubGlobal('matchMedia', (query: string) => ({
     media: query,
     get matches() {
@@ -91,5 +95,26 @@ describe('SiteHeader mobile menu', () => {
     const pill = toggle().closest('.pointer-events-auto')
     expect(pill).not.toBeNull()
     expect(pill!.parentElement!.className).toContain('pointer-events-none')
+  })
+
+  it('closes and unlocks scroll when the home logo is clicked', () => {
+    render(<SiteHeader header={header} />)
+    fireEvent.click(toggle())
+    expect(document.body.style.overflow).toBe('hidden')
+    fireEvent.click(screen.getByRole('link', { name: 'Buro J.A.Z.Z. home' }))
+    expect(toggle().getAttribute('aria-expanded')).toBe('false')
+    expect(document.documentElement.style.overflow).toBe('')
+    expect(document.body.style.overflow).toBe('')
+  })
+
+  it('closes and unlocks scroll when the route changes while open', () => {
+    const { rerender } = render(<SiteHeader header={header} />)
+    fireEvent.click(toggle())
+    expect(document.documentElement.style.overflow).toBe('hidden')
+    mockPathname = '/vacatures'
+    rerender(<SiteHeader header={header} />)
+    expect(toggle().getAttribute('aria-expanded')).toBe('false')
+    expect(document.documentElement.style.overflow).toBe('')
+    expect(document.body.style.overflow).toBe('')
   })
 })

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 
 import { scrollToAnchor } from '@/components/frontend/ui/AnchorLink'
 import { ArrowIcon } from '@/components/frontend/ui/ArrowIcon'
@@ -34,6 +35,12 @@ function toNavItem(link: LinkFields, key: string): NavItem | null {
 export function SiteHeader({ header }: SiteHeaderProps) {
   const [open, setOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
+  const pathname = usePathname()
+  const [openedOnPath, setOpenedOnPath] = useState(pathname)
+  if (pathname !== openedOnPath) {
+    setOpenedOnPath(pathname)
+    setOpen(false)
+  }
 
   useEffect(() => {
     if (!open) return
@@ -92,7 +99,12 @@ export function SiteHeader({ header }: SiteHeaderProps) {
           }`}
         >
           <div className="flex items-center justify-between">
-            <Link href="/" aria-label="Buro J.A.Z.Z. home" className="shrink-0">
+            <Link
+              href="/"
+              aria-label="Buro J.A.Z.Z. home"
+              className="shrink-0"
+              onClick={() => setOpen(false)}
+            >
               <Media
                 resource={header?.logo}
                 fallbackSrc="/images/header-hero/logo.svg"
