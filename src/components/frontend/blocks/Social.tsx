@@ -7,9 +7,10 @@ import { ArrowIcon } from '@/components/frontend/ui/ArrowIcon'
 import { hrefFor } from '@/components/frontend/ui/CMSLink'
 import { Eyebrow } from '@/components/frontend/ui/Eyebrow'
 import { Icon } from '@/components/frontend/ui/Icon'
-import { Media } from '@rinsly-com/site-core/ui'
+import { Media } from '@/components/frontend/ui/Media'
 import { Section } from '@/components/frontend/ui/Section'
 import { cmsText } from '@rinsly-com/site-core'
+import { staticCdn } from '@/lib/staticCdn'
 
 type Props = Extract<NonNullable<Page['layout']>[number], { blockType: 'social' }>
 
@@ -69,7 +70,7 @@ export function Social(props: Props) {
               InstagramPhone overlays the most recent post on the screen. */}
           <InstagramPhone
             resource={props.photos?.phone}
-            fallbackSrc="/images/social/phone-hand.png"
+            fallbackSrc={staticCdn('static-social-phone-hand.png')}
             live={props.instagramLive ?? false}
             handle={handle}
           />
@@ -94,14 +95,16 @@ export function Social(props: Props) {
             <span className="flex w-[281px] items-center gap-6">
               <Media
                 resource={props.photos?.instagram}
-                fallbackSrc="/images/social/instagram.svg"
+                fallbackSrc={staticCdn('static-social-instagram.svg')}
                 alt="Instagram"
                 fit="contain"
                 sizes="60px"
                 className="size-[60px] shrink-0"
               />
               <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                {handle && <span className="text-[20px] font-bold leading-normal text-white">{handle}</span>}
+                {handle && (
+                  <span className="text-[20px] font-bold leading-normal text-white">{handle}</span>
+                )}
                 <span className="flex items-center gap-2.5 text-sm font-medium text-white">
                   {linkLabel}
                   <ArrowIcon />

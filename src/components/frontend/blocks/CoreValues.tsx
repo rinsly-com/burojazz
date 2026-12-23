@@ -1,9 +1,11 @@
 import type { Page } from '@/payload-types'
 import { Eyebrow } from '@/components/frontend/ui/Eyebrow'
 import { Icon } from '@/components/frontend/ui/Icon'
-import { Media, mediaUrl } from '@rinsly-com/site-core/ui'
+import { mediaUrl } from '@rinsly-com/site-core/ui'
+import { Media } from '@/components/frontend/ui/Media'
 import { Section } from '@/components/frontend/ui/Section'
 import { cmsText } from '@rinsly-com/site-core'
+import { staticCdn } from '@/lib/staticCdn'
 
 type Props = Extract<NonNullable<Page['layout']>[number], { blockType: 'coreValues' }>
 
@@ -143,7 +145,7 @@ export function CoreValues(props: Props) {
         <div className="mt-12 flex flex-wrap items-center justify-center gap-3 lg:hidden">
           <Media
             resource={props.logo}
-            fallbackSrc="/images/core-values/logo.svg"
+            fallbackSrc={staticCdn('static-core-values-logo.svg')}
             alt="J.A.Z.Z. logo"
             fit="contain"
             sizes="128px"
@@ -164,7 +166,7 @@ export function CoreValues(props: Props) {
             <div className="relative h-[929px] w-[998px] origin-top-left scale-[0.865] xl:scale-100">
               <Media
                 resource={props.logo}
-                fallbackSrc="/images/core-values/logo.svg"
+                fallbackSrc={staticCdn('static-core-values-logo.svg')}
                 alt="J.A.Z.Z. logo"
                 fit="contain"
                 sizes="354px"

@@ -3,10 +3,12 @@ import type { Page } from '@/payload-types'
 import { VisionMissionAccordion } from '@/components/frontend/blocks/VisionMissionAccordion'
 import { Eyebrow } from '@/components/frontend/ui/Eyebrow'
 import { Icon } from '@/components/frontend/ui/Icon'
-import { Media, RichTextField } from '@rinsly-com/site-core/ui'
+import { RichTextField } from '@rinsly-com/site-core/ui'
+import { Media } from '@/components/frontend/ui/Media'
 import { editable } from '@rinsly-com/site-core/preview'
 import { Section } from '@/components/frontend/ui/Section'
 import { cmsText } from '@rinsly-com/site-core'
+import { staticCdn } from '@/lib/staticCdn'
 
 type Props = Extract<NonNullable<Page['layout']>[number], { blockType: 'visionMission' }>
 
@@ -82,7 +84,7 @@ export function VisionMission(props: Props) {
         <div className="w-full min-w-0 lg:flex-1 lg:self-stretch">
           <Media
             resource={props.image}
-            fallbackSrc="/images/vision-mission/photo.png"
+            fallbackSrc={staticCdn('static-vision-mission-photo.png')}
             alt="Kind doet een handstand op een dikke mat in een gymzaal"
             sizes="(min-width: 1024px) 40vw, 100vw"
             className="aspect-[4/5] w-full rounded-[24px] shadow-[0px_3px_16px_0px_rgba(0,0,0,0.1)] sm:aspect-[4/3] lg:aspect-auto lg:h-[632px]"

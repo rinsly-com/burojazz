@@ -7,8 +7,9 @@ import { usePathname } from 'next/navigation'
 import { scrollToAnchor } from '@/components/frontend/ui/AnchorLink'
 import { ArrowIcon } from '@/components/frontend/ui/ArrowIcon'
 import { hrefFor, type LinkFields } from '@/components/frontend/ui/CMSLink'
-import { Media } from '@rinsly-com/site-core/ui'
+import { Media } from '@/components/frontend/ui/Media'
 import type { Header } from '@/payload-types'
+import { staticCdn } from '@/lib/staticCdn'
 
 type SiteHeaderProps = {
   /** The `header` global data; nav is empty until items are added in the CMS. */
@@ -107,7 +108,7 @@ export function SiteHeader({ header }: SiteHeaderProps) {
             >
               <Media
                 resource={header?.logo}
-                fallbackSrc="/images/header-hero/logo.svg"
+                fallbackSrc={staticCdn('static-header-hero-logo.svg')}
                 alt="Buro J.A.Z.Z. logo"
                 fit="contain"
                 sizes="56px"

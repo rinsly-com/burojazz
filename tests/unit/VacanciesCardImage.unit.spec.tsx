@@ -5,7 +5,7 @@
  * REGRESSION: the card photo was a raw <img> over a hardcoded CARD_IMAGES
  * array, with no upload field in the block config — an editor could change
  * every text on the card but not the photo. The card must render the CMS
- * upload when one is set, and only fall back to the design images shipped in
+ * upload when one is set, and only fall back to the design images on the media CDN (formerly in
  * /public when it is not.
  */
 import { cleanup, render } from '@testing-library/react'
@@ -41,7 +41,12 @@ const cardPhoto = (container: HTMLElement, i: number) =>
 describe('vacancy card photos come from the CMS', () => {
   it('renders the uploaded media, not the hardcoded design image', () => {
     const container = renderVacancies([
-      { id: 'a', title: 'Vacature', image: mediaDoc('/api/media/file/team.jpg'), link: { label: 'Bekijk vacature' } },
+      {
+        id: 'a',
+        title: 'Vacature',
+        image: mediaDoc('/api/media/file/team.jpg'),
+        link: { label: 'Bekijk vacature' },
+      },
     ])
 
     const photo = cardPhoto(container, 0)
@@ -52,11 +57,18 @@ describe('vacancy card photos come from the CMS', () => {
 
   it('falls back to the design images only when no upload is set', () => {
     const container = renderVacancies([
-      { id: 'a', title: 'Met foto', image: mediaDoc('/api/media/file/team.jpg'), link: { label: 'Bekijk vacature' } },
+      {
+        id: 'a',
+        title: 'Met foto',
+        image: mediaDoc('/api/media/file/team.jpg'),
+        link: { label: 'Bekijk vacature' },
+      },
       { id: 'b', title: 'Zonder foto', link: { label: 'Bekijk vacature' } },
     ])
 
     expect(cardPhoto(container, 0)!.getAttribute('src')).toContain('/api/media/file/team.jpg')
-    expect(cardPhoto(container, 1)!.getAttribute('src')).toContain('/images/vacancies/')
+    expect(cardPhoto(container, 1)!.getAttribute('src')).toContain(
+      'https://cdn.rinsly.com/burojazz/static-vacancies-card-2.jpg?w=',
+    )
   })
 })

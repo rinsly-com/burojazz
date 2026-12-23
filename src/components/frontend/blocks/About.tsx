@@ -4,11 +4,13 @@ import { Button } from '@/components/frontend/ui/Button'
 import { Buttons } from '@/components/frontend/ui/CMSLink'
 import { Eyebrow } from '@/components/frontend/ui/Eyebrow'
 import { Icon } from '@/components/frontend/ui/Icon'
-import { Media, RichTextField } from '@rinsly-com/site-core/ui'
+import { RichTextField } from '@rinsly-com/site-core/ui'
+import { Media } from '@/components/frontend/ui/Media'
 import { editable } from '@rinsly-com/site-core/preview'
 import { fallbackSectionId } from '@/components/frontend/sectionAnchor'
 import { Section } from '@/components/frontend/ui/Section'
 import { cmsText } from '@rinsly-com/site-core'
+import { staticCdn } from '@/lib/staticCdn'
 
 type Props = Extract<NonNullable<Page['layout']>[number], { blockType: 'about' }>
 
@@ -37,7 +39,7 @@ export function About(props: Props) {
         <div className="relative mb-20 lg:mb-0">
           <Media
             resource={props.image}
-            fallbackSrc="/images/about/directors.jpg"
+            fallbackSrc={staticCdn('static-about-directors.jpg')}
             alt="Medewerker van Buro J.A.Z.Z. met een basketbal"
             sizes="(min-width: 1024px) 45vw, 100vw"
             className="h-[420px] w-full rounded-photo shadow-[0px_3px_16px_0px_rgba(0,0,0,0.1)] sm:h-[520px] lg:h-[632px]"
@@ -81,12 +83,12 @@ export function About(props: Props) {
               ) : (
                 <>
                   <p>
-                    Andres en Egbert zijn de bestuurders van Stichting Buro J.A.Z.Z. Vanuit de
-                    kern van waar Buro J.A.Z.Z. voor staat –{' '}
-                    <span className="text-brand">{DEFAULT_BODY_HIGHLIGHT}</span> – zetten zij
-                    zich dagelijks in voor kwalitatieve en verantwoorde zorg. Met hun jarenlange
-                    ervaring als jeugdhulpverleners staan zij dicht bij de praktijk en
-                    ondersteunen zij begeleiders en behandelaren in hun werk.
+                    Andres en Egbert zijn de bestuurders van Stichting Buro J.A.Z.Z. Vanuit de kern
+                    van waar Buro J.A.Z.Z. voor staat –{' '}
+                    <span className="text-brand">{DEFAULT_BODY_HIGHLIGHT}</span> – zetten zij zich
+                    dagelijks in voor kwalitatieve en verantwoorde zorg. Met hun jarenlange ervaring
+                    als jeugdhulpverleners staan zij dicht bij de praktijk en ondersteunen zij
+                    begeleiders en behandelaren in hun werk.
                   </p>
                   <p>{DEFAULT_BODY_P2}</p>
                 </>

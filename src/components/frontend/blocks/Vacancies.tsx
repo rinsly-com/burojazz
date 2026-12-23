@@ -6,10 +6,12 @@ import { ArrowIcon } from '@/components/frontend/ui/ArrowIcon'
 import { hrefFor, type LinkFields } from '@/components/frontend/ui/CMSLink'
 import { Eyebrow } from '@/components/frontend/ui/Eyebrow'
 import { Icon } from '@/components/frontend/ui/Icon'
-import { Media, type MediaResource } from '@rinsly-com/site-core/ui'
+import { type MediaResource } from '@rinsly-com/site-core/ui'
+import { Media } from '@/components/frontend/ui/Media'
 import { fallbackSectionId } from '@/components/frontend/sectionAnchor'
 import { Section } from '@/components/frontend/ui/Section'
 import { cmsText } from '@rinsly-com/site-core'
+import { staticCdn } from '@/lib/staticCdn'
 
 type Props = Extract<NonNullable<Page['layout']>[number], { blockType: 'vacancies' }>
 
@@ -42,9 +44,9 @@ const FALLBACK_CARDS: {
 ]
 
 const CARD_IMAGES = [
-  '/images/vacancies/card-1.jpg',
-  '/images/vacancies/card-2.jpg',
-  '/images/vacancies/card-3.jpg',
+  staticCdn('static-vacancies-card-1.jpg'),
+  staticCdn('static-vacancies-card-2.jpg'),
+  staticCdn('static-vacancies-card-3.jpg'),
 ]
 
 /** Copy for the open-application line when the CMS leaves the group empty. */
@@ -56,9 +58,7 @@ const OPEN_APPLICATION = {
 
 function Tag({ icon, label }: { icon: 'location' | 'clock'; label: string }) {
   return (
-    <span
-      className="inline-flex items-center gap-2 rounded-pill bg-brand/5 px-3 py-2 text-xs font-bold text-brand transition-colors group-hover:bg-white/15 group-hover:text-white"
-    >
+    <span className="inline-flex items-center gap-2 rounded-pill bg-brand/5 px-3 py-2 text-xs font-bold text-brand transition-colors group-hover:bg-white/15 group-hover:text-white">
       <Icon
         fallback={icon === 'location' ? 'IconMapPin' : 'IconClock'}
         size={16}

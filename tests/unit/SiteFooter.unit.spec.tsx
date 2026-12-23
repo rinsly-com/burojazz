@@ -14,7 +14,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Footer } from '@/payload-types'
 import { SiteFooter } from '@/components/frontend/SiteFooter'
 
-vi.mock('@rinsly-com/site-core/ui', () => ({
+vi.mock('@/components/frontend/ui/Media', () => ({
   Media: () => null,
 }))
 

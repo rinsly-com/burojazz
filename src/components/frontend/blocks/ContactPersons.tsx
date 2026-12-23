@@ -2,9 +2,11 @@ import type { Page } from '@/payload-types'
 
 import { Eyebrow } from '@/components/frontend/ui/Eyebrow'
 import { Icon } from '@/components/frontend/ui/Icon'
-import { Media, resolveMedia, type MediaResource } from '@rinsly-com/site-core/ui'
+import { resolveMedia, type MediaResource } from '@rinsly-com/site-core/ui'
+import { Media } from '@/components/frontend/ui/Media'
 import { Section } from '@/components/frontend/ui/Section'
 import { cmsText } from '@rinsly-com/site-core'
+import { staticCdn } from '@/lib/staticCdn'
 
 type Props = Extract<NonNullable<Page['layout']>[number], { blockType: 'contactPersons' }>
 
@@ -58,7 +60,7 @@ function PersonCard({
       {/* Decorative brand blob, faded behind the portrait */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/images/contact-persons/blob.svg"
+        src={staticCdn('static-contact-persons-blob.svg')}
         alt=""
         aria-hidden="true"
         className="pointer-events-none absolute -left-[59px] top-[96px] size-[293px] max-w-none opacity-20"
