@@ -11,6 +11,7 @@ import type { Page } from '@/payload-types'
 import { ArrowIcon } from '@/components/frontend/ui/ArrowIcon'
 import { hrefFor, type LinkFields } from '@/components/frontend/ui/CMSLink'
 import { Modal } from '@/components/frontend/ui/Modal'
+import { staticCdn } from '@/lib/staticCdn'
 
 type ServicesBlock = Extract<NonNullable<Page['layout']>[number], { blockType: 'services' }>
 /** A service card as stored in the CMS — the source of the `details` shape. */
@@ -64,7 +65,7 @@ function ServiceCard({
       {/* Decorative blurred blob shine (per design) */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/images/services/blob-shine.svg"
+        src={staticCdn('static-services-blob-shine.svg')}
         alt=""
         aria-hidden="true"
         className="pointer-events-none absolute -left-1/4 top-1/2 w-[180%] max-w-none rotate-[147deg] select-none"
@@ -109,7 +110,7 @@ function ServiceCard({
       {/* Watermark logo bottom-right */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/images/services/card-logo.svg"
+        src={staticCdn('static-services-card-logo.svg')}
         alt=""
         aria-hidden="true"
         className="relative ml-auto size-[88px] opacity-25"

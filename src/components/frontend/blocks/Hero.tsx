@@ -8,58 +8,17 @@ import { desktopPhotoStyle } from '@/lib/heroDesktopPhoto'
 import { cfImageSrcSet, srcWidthFromSizes } from '@rinsly-com/site-core/lib/image'
 import type { Page } from '@/payload-types'
 import { cmsText } from '@rinsly-com/site-core'
+import { staticCdn, staticCdnSrc, staticCdnSrcSet } from '@/lib/staticCdn'
 
 type Props = Extract<NonNullable<Page['layout']>[number], { blockType: 'hero' }>
 
-const DEFAULT_IMAGE = '/images/header-hero/photo-2.jpg'
+const DEFAULT_IMAGE = staticCdn('static-header-hero-photo-2.jpg')
 const IMAGE_ALT = 'Begeleider en jongere tijdens een bokstraining'
 
 /** The mobile photo's box, matching its `aspect-[4/3]` wrapper. */
 const MOBILE_PHOTO_ASPECT = 4 / 3
 
 const DESKTOP_SIZES = '(min-width: 1280px) 50vw, (min-width: 768px) 40vw, 100vw'
-
-/** `<picture>` siblings for a static `/images/*.jpg|png` fallback. */
-function StaticPicture({
-  src,
-  alt,
-  className,
-  style,
-  loading,
-  fetchPriority,
-  decoding,
-}: {
-  src: string
-  alt: string
-  className?: string
-  style?: CSSProperties
-  loading?: 'eager' | 'lazy'
-  fetchPriority?: 'high' | 'low' | 'auto'
-  decoding?: 'async' | 'sync' | 'auto'
-}) {
-  const isRaster = /^\/images\/.+\.(jpe?g|png)$/i.test(src)
-  const img = (
-    // eslint-disable-next-line @next/next/no-img-element -- static export; next/image optimizer unavailable
-    <img
-      src={src}
-      alt={alt}
-      className={className}
-      style={style}
-      loading={loading}
-      fetchPriority={fetchPriority}
-      decoding={decoding}
-    />
-  )
-  if (!isRaster) return img
-  const variant = (ext: string) => src.replace(/\.(jpe?g|png)$/i, `.${ext}`)
-  return (
-    <picture>
-      <source srcSet={variant('avif')} type="image/avif" />
-      <source srcSet={variant('webp')} type="image/webp" />
-      {img}
-    </picture>
-  )
-}
 
 /**
  * Hero section: huge teal "BURO J.A.Z.Z." wordmark, subtitle, description and
@@ -114,34 +73,24 @@ export function Hero(props: Props) {
   const desktopWidth = srcWidthFromSizes(DESKTOP_SIZES)
   // Ceiling covers both slots so one srcset serves mobile + desktop.
   const srcCeiling = Math.max(mobileWidth, desktopWidth)
-  const imageUrl = mediaUrl(props.image, { width: srcCeiling }) ?? DEFAULT_IMAGE
-  const cmsSrcSet = media?.url
+  const imageUrl =
+    mediaUrl(props.image, { width: srcCeiling }) ?? staticCdnSrc(DEFAULT_IMAGE, srcCeiling)
+  const imageSrcSet = media?.url
     ? cfImageSrcSet(media.url, {}, { maxWidth: srcCeiling })
-    : undefined
-  const isCms = Boolean(cmsSrcSet)
+    : staticCdnSrcSet(DEFAULT_IMAGE, srcCeiling)
 
   return (
     <section className="relative overflow-hidden bg-white">
       {/* Kick the mobile LCP fetch before CSS/JS. imageSrcSet + imageSizes let
           supporting browsers pick the same candidate the <img> will use. */}
-      {isCms ? (
-        <link
-          rel="preload"
-          as="image"
-          href={imageUrl}
-          imageSrcSet={cmsSrcSet}
-          imageSizes={mobileSizes}
-          fetchPriority="high"
-        />
-      ) : (
-        <link
-          rel="preload"
-          as="image"
-          href={DEFAULT_IMAGE.replace(/\.(jpe?g|png)$/i, '.avif')}
-          type="image/avif"
-          fetchPriority="high"
-        />
-      )}
+      <link
+        rel="preload"
+        as="image"
+        href={imageUrl}
+        imageSrcSet={imageSrcSet}
+        imageSizes={mobileSizes}
+        fetchPriority="high"
+      />
 
       {/* Decorative desktop background, laid out on the 1512px design frame.
           Every offset below is in `cqw` — a percentage of THIS container's
@@ -158,7 +107,7 @@ export function Hero(props: Props) {
         {/* Soft blurred teal blob, bottom-left */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/header-hero/blob-ellipse.svg"
+          src={staticCdn('static-header-hero-blob-ellipse.svg')}
           alt=""
           loading="lazy"
           className="absolute left-[-29.8942cqw] top-[17.5926cqw] size-[67.4603cqw] max-w-none"
@@ -177,30 +126,18 @@ export function Hero(props: Props) {
                 composition is display:none) never fetches it; on desktop it's
                 in the initial viewport so it still loads, with fetchpriority=
                 high to win the race there. */}
-            {isCms ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={imageUrl}
-                srcSet={cmsSrcSet}
-                sizes={DESKTOP_SIZES}
-                alt=""
-                loading="lazy"
-                fetchPriority="high"
-                decoding="async"
-                className="absolute left-1/2 top-1/2 max-w-none object-cover"
-                style={desktopStyle}
-              />
-            ) : (
-              <StaticPicture
-                src={DEFAULT_IMAGE}
-                alt=""
-                loading="lazy"
-                fetchPriority="high"
-                decoding="async"
-                className="absolute left-1/2 top-1/2 max-w-none object-cover"
-                style={desktopStyle}
-              />
-            )}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={imageUrl}
+              srcSet={imageSrcSet}
+              sizes={DESKTOP_SIZES}
+              alt=""
+              loading="lazy"
+              fetchPriority="high"
+              decoding="async"
+              className="absolute left-1/2 top-1/2 max-w-none object-cover"
+              style={desktopStyle}
+            />
             <div className="absolute inset-0 bg-black/[0.03]" />
           </div>
         </div>
@@ -239,30 +176,18 @@ export function Hero(props: Props) {
               This is the mobile LCP element, so it loads eagerly with
               fetchpriority=high and a viewport-sized srcset. */}
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[40px] xl:hidden">
-            {isCms ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={imageUrl}
-                srcSet={cmsSrcSet}
-                sizes={mobileSizes}
-                alt={IMAGE_ALT}
-                loading="eager"
-                fetchPriority="high"
-                decoding="sync"
-                className="absolute left-1/2 top-1/2 max-w-none object-cover"
-                style={mobilePhotoStyle}
-              />
-            ) : (
-              <StaticPicture
-                src={DEFAULT_IMAGE}
-                alt={IMAGE_ALT}
-                loading="eager"
-                fetchPriority="high"
-                decoding="sync"
-                className="absolute left-1/2 top-1/2 max-w-none object-cover"
-                style={mobilePhotoStyle}
-              />
-            )}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={imageUrl}
+              srcSet={imageSrcSet}
+              sizes={mobileSizes}
+              alt={IMAGE_ALT}
+              loading="eager"
+              fetchPriority="high"
+              decoding="sync"
+              className="absolute left-1/2 top-1/2 max-w-none object-cover"
+              style={mobilePhotoStyle}
+            />
           </div>
         </div>
       </div>
