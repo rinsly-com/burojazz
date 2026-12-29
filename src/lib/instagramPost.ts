@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+z.config({ jitless: true })
+
 /** Renderable post. Shared by the worker and the phone overlay. */
 export const instagramPostSchema = z.object({
   id: z.string().min(1),

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -14,6 +14,7 @@ import { staticCdn } from '@/lib/staticCdn'
 type SiteHeaderProps = {
   /** The `header` global data; nav is empty until items are added in the CMS. */
   header?: Pick<Header, 'navItems' | 'cta' | 'logo'> | null
+  logo?: ReactNode
 }
 
 type NavItem = {
@@ -33,7 +34,7 @@ function toNavItem(link: LinkFields, key: string): NavItem | null {
  * bar with the logo left, CMS-managed nav items center and a teal CTA pill
  * right. Client component only for the mobile hamburger toggle.
  */
-export function SiteHeader({ header }: SiteHeaderProps) {
+export function SiteHeader({ header, logo }: SiteHeaderProps) {
   const [open, setOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const pathname = usePathname()
@@ -106,14 +107,16 @@ export function SiteHeader({ header }: SiteHeaderProps) {
               className="shrink-0"
               onClick={() => setOpen(false)}
             >
-              <Media
-                resource={header?.logo}
-                fallbackSrc={staticCdn('static-header-hero-logo.svg')}
-                alt="Buro J.A.Z.Z. logo"
-                fit="contain"
-                sizes="56px"
-                className="size-12 md:size-14"
-              />
+              {logo ?? (
+                <Media
+                  resource={header?.logo}
+                  fallbackSrc={staticCdn('static-header-hero-logo.svg')}
+                  alt="Buro J.A.Z.Z. logo"
+                  fit="contain"
+                  sizes="56px"
+                  className="size-12 md:size-14"
+                />
+              )}
             </Link>
 
             <nav aria-label="Hoofdmenu" className="hidden items-center gap-4 lg:flex">

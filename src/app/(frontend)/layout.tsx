@@ -6,6 +6,8 @@ import { AanmeldenDialog } from '@/components/frontend/aanmelden/AanmeldenDialog
 import { JsonLd } from '@/components/frontend/JsonLd'
 import { SiteFooter } from '@/components/frontend/SiteFooter'
 import { SiteHeader } from '@/components/frontend/SiteHeader'
+import { Media } from '@/components/frontend/ui/Media'
+import { staticCdn } from '@/lib/staticCdn'
 import { getFooter, getHeader } from '@/lib/globals'
 import { SITE_NAME, SITE_URL } from '@/lib/siteUrl'
 import { buildSiteJsonLd } from '@/lib/structuredData'
@@ -85,7 +87,19 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
     <html lang="nl">
       <body className={`${montserrat.variable} ${monaSans.variable} font-sans`}>
         <JsonLd data={siteJsonLd} />
-        <SiteHeader header={header} />
+        <SiteHeader
+            header={header}
+            logo={
+              <Media
+                resource={header?.logo}
+                fallbackSrc={staticCdn('static-header-hero-logo.svg')}
+                alt="Buro J.A.Z.Z. logo"
+                fit="contain"
+                sizes="56px"
+                className="size-12 md:size-14"
+              />
+            }
+          />
         <main>{children}</main>
         <SiteFooter footer={footer} />
         <AanmeldenDialog />

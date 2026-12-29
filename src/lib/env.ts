@@ -1,5 +1,8 @@
 import { z } from 'zod'
 
+// Disable Zod v4 JIT eval probe so strict CSP without unsafe-eval never logs a violation.
+z.config({ jitless: true })
+
 import { LogCode, logCode } from './logCode'
 
 /**
