@@ -49,3 +49,10 @@ describe('validatePublicUrl', () => {
     )
   })
 })
+
+describe('zod CSP compatibility', () => {
+  it('enables jitless mode so strict CSP without unsafe-eval never logs eval violations', async () => {
+    const { z } = await import('zod')
+    expect(z.config().jitless).toBe(true)
+  })
+})

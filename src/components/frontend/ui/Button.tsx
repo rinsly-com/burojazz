@@ -22,8 +22,8 @@ export function Button({ label, href, variant = 'primary', newTab, className }: 
   const base = 'inline-flex items-center gap-2.5 text-sm font-medium'
   const styles =
     variant === 'primary'
-      ? `${base} rounded-pill bg-brand px-7 py-3.5 text-white transition-colors hover:bg-[#3fadb7]`
-      : `${base} text-brand transition-colors hover:text-[#3fadb7]`
+      ? `${base} rounded-pill bg-brand px-7 py-3.5 text-ink transition-colors hover:bg-[#3fadb7]`
+      : `${base} text-brand-text transition-colors hover:text-[#155d63]`
 
   return (
     <Link

@@ -31,7 +31,7 @@ function ContactButton({
     <a
       href={href}
       aria-label={label}
-      className="flex size-16 items-center justify-center rounded-full bg-white text-brand transition-transform hover:scale-105"
+      className="flex size-16 items-center justify-center rounded-full bg-white text-brand-text transition-transform hover:scale-105"
     >
       <Icon fallback={icon} size={24} />
     </a>
@@ -66,7 +66,7 @@ function PersonCard({
         className="pointer-events-none absolute -left-[59px] top-[96px] size-[293px] max-w-none opacity-20"
       />
 
-      <div className="relative z-10 w-full text-center leading-[1.5] text-white">
+      <div className="relative z-10 w-full text-center leading-[1.5] text-ink">
         <p className="font-sans text-[26px] font-bold md:text-[32px]">{name}</p>
         <p className="text-sm font-medium">{role}</p>
       </div>
@@ -115,7 +115,7 @@ export function ContactPersons(props: Props) {
       <div className="flex flex-col items-center gap-12 md:gap-20">
         <div className="flex flex-col items-center gap-6 text-center">
           {eyebrow && (
-            <span className="inline-flex items-center gap-2.5 rounded-pill bg-brand/5 px-3 py-2.5 text-brand">
+            <span className="inline-flex items-center gap-2.5 rounded-pill bg-brand/5 px-3 py-2.5 text-brand-text">
               <Icon name={props.header?.icon} fallback="IconUsers" size={14} className="shrink-0" />
               <Eyebrow className="leading-none">{eyebrow}</Eyebrow>
             </span>

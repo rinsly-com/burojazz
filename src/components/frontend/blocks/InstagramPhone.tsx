@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 
 import { type MediaResource } from '@rinsly-com/site-core/ui'
 import { Media } from '@/components/frontend/ui/Media'
@@ -50,11 +50,13 @@ const API_BASE = validatePublicUrl(
 export function InstagramPhone({
   resource,
   fallbackSrc = staticCdn('static-social-phone-hand.png'),
+  phoneImage,
   live,
   handle,
 }: {
   resource?: MediaResource
   fallbackSrc?: string
+  phoneImage?: ReactNode
   live: boolean
   handle: string
 }) {
@@ -91,14 +93,16 @@ export function InstagramPhone({
       {/* Wrapper matches the full phone-hand.png box; the phone image fills it
           and post overlays are positioned as fractions of it. */}
       <div className="absolute left-[-33.4%] top-[-34.15%] h-[146.41%] w-[166.8%] max-w-none">
-        <Media
-          resource={resource}
-          fallbackSrc={fallbackSrc}
-          alt={`Telefoon met de Instagram-feed van ${handle}`}
-          sizes={PHONE_SIZES}
-          skeleton={false}
-          className="absolute inset-0 h-full w-full"
-        />
+        {phoneImage ?? (
+          <Media
+            resource={resource}
+            fallbackSrc={fallbackSrc}
+            alt={`Telefoon met de Instagram-feed van ${handle}`}
+            sizes={PHONE_SIZES}
+            skeleton={false}
+            className="absolute inset-0 h-full w-full"
+          />
+        )}
         {post && (
           <a
             href={post.permalink}

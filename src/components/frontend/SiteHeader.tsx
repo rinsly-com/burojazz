@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -14,6 +14,7 @@ import { staticCdn } from '@/lib/staticCdn'
 type SiteHeaderProps = {
   /** The `header` global data; nav is empty until items are added in the CMS. */
   header?: Pick<Header, 'navItems' | 'cta' | 'logo'> | null
+  logo?: ReactNode
 }
 
 type NavItem = {
@@ -33,7 +34,7 @@ function toNavItem(link: LinkFields, key: string): NavItem | null {
  * bar with the logo left, CMS-managed nav items center and a teal CTA pill
  * right. Client component only for the mobile hamburger toggle.
  */
-export function SiteHeader({ header }: SiteHeaderProps) {
+export function SiteHeader({ header, logo }: SiteHeaderProps) {
   const [open, setOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const pathname = usePathname()
@@ -106,14 +107,16 @@ export function SiteHeader({ header }: SiteHeaderProps) {
               className="shrink-0"
               onClick={() => setOpen(false)}
             >
-              <Media
-                resource={header?.logo}
-                fallbackSrc={staticCdn('static-header-hero-logo.svg')}
-                alt="Buro J.A.Z.Z. logo"
-                fit="contain"
-                sizes="56px"
-                className="size-12 md:size-14"
-              />
+              {logo ?? (
+                <Media
+                  resource={header?.logo}
+                  fallbackSrc={staticCdn('static-header-hero-logo.svg')}
+                  alt="Buro J.A.Z.Z. logo"
+                  fit="contain"
+                  sizes="56px"
+                  className="size-12 md:size-14"
+                />
+              )}
             </Link>
 
             <nav aria-label="Hoofdmenu" className="hidden items-center gap-4 lg:flex">
@@ -122,7 +125,7 @@ export function SiteHeader({ header }: SiteHeaderProps) {
                   key={item.key}
                   href={item.href}
                   {...linkTarget(item)}
-                  className="rounded-[46px] px-3 py-2 text-sm font-medium text-ink transition-colors hover:text-brand"
+                  className="rounded-[46px] px-3 py-2 text-sm font-medium text-ink transition-colors hover:text-brand-text"
                   onClick={(e) => handleNavClick(e, item.href)}
                 >
                   {item.label}
@@ -135,7 +138,7 @@ export function SiteHeader({ header }: SiteHeaderProps) {
                 <Link
                   href={cta.href}
                   {...linkTarget(cta)}
-                  className="inline-flex h-full items-center gap-2.5 rounded-pill bg-brand px-7 py-3.5 text-sm font-medium text-white transition-colors hover:bg-[#3fadb7]"
+                  className="inline-flex h-full items-center gap-2.5 rounded-pill bg-brand px-7 py-3.5 text-sm font-medium text-ink transition-colors hover:bg-[#3fadb7]"
                   onClick={(e) => handleNavClick(e, cta.href)}
                 >
                   {cta.label}
@@ -147,7 +150,7 @@ export function SiteHeader({ header }: SiteHeaderProps) {
             <button
               ref={toggleRef}
               type="button"
-              className="inline-flex size-11 items-center justify-center rounded-full text-ink transition-colors hover:text-brand lg:hidden"
+              className="inline-flex size-11 items-center justify-center rounded-full text-ink transition-colors hover:text-brand-text lg:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? 'Menu sluiten' : 'Menu openen'}
@@ -195,7 +198,7 @@ export function SiteHeader({ header }: SiteHeaderProps) {
                   key={item.key}
                   href={item.href}
                   {...linkTarget(item)}
-                  className="rounded-[46px] px-3 py-2.5 text-sm font-medium text-ink transition-colors hover:text-brand"
+                  className="rounded-[46px] px-3 py-2.5 text-sm font-medium text-ink transition-colors hover:text-brand-text"
                   onClick={(e) => {
                     setOpen(false)
                     handleNavClick(e, item.href)
@@ -208,7 +211,7 @@ export function SiteHeader({ header }: SiteHeaderProps) {
                 <Link
                   href={cta.href}
                   {...linkTarget(cta)}
-                  className="mt-2 inline-flex items-center gap-2.5 self-start rounded-pill bg-brand px-7 py-3.5 text-sm font-medium text-white transition-colors hover:bg-[#3fadb7]"
+                  className="mt-2 inline-flex items-center gap-2.5 self-start rounded-pill bg-brand px-7 py-3.5 text-sm font-medium text-ink transition-colors hover:bg-[#3fadb7]"
                   onClick={(e) => {
                     setOpen(false)
                     handleNavClick(e, cta.href)

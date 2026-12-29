@@ -139,7 +139,7 @@ export function AanmeldenForm({
         ref={topRef}
         className="flex flex-col items-center gap-4 rounded-3xl bg-brand/5 p-10 text-center"
       >
-        <span className="flex size-14 items-center justify-center rounded-full bg-brand text-white">
+        <span className="flex size-14 items-center justify-center rounded-full bg-brand text-ink">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
               d="M5 12.5L10 17.5L19 6.5"
@@ -361,7 +361,7 @@ export function AanmeldenForm({
               type="button"
               disabled={data.siblings.length >= SIBLINGS_MAX}
               onClick={() => set('siblings', [...data.siblings, { leeftijd: '', type: '' }])}
-              className="inline-flex items-center gap-2 self-start text-sm font-semibold text-black transition-colors hover:text-white"
+              className="inline-flex items-center gap-2 self-start text-sm font-semibold text-black transition-colors hover:text-ink/75"
             >
               <PlusIcon />
               verdere broers en zussen

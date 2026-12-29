@@ -2,6 +2,7 @@
 
 @theme {
   --color-brand: #51c2cc;
+  --color-brand-text: #1c7880;
   --color-ink: #291f09;
   --radius-pill: 40px;
   --radius-photo: 80px;
@@ -31,7 +32,7 @@ html {
   /* Colours are variables so a caller on a coloured panel can retint them —
      e.g. the vision/mission accordion sits on brand teal, where a teal link or
      a black heading would be unreadable. */
-  --rt-accent: var(--color-brand);
+  --rt-accent: var(--color-brand-text);
   --rt-heading: var(--color-ink);
 }
 

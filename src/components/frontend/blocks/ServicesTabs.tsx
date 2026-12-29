@@ -48,7 +48,7 @@ export type TabData = {
 }
 
 const READ_MORE_CLASSES =
-  'inline-flex items-center gap-2.5 text-sm font-medium text-white transition-opacity hover:opacity-80'
+  'inline-flex items-center gap-2.5 text-sm font-medium text-ink transition-opacity hover:opacity-80'
 
 function ServiceCard({
   card,
@@ -73,16 +73,16 @@ function ServiceCard({
       <div className="relative flex w-full flex-col gap-8">
         <div className="flex w-full items-start justify-between gap-9">
           <div
-            className="flex size-[60px] shrink-0 items-center justify-center rounded-full bg-white text-brand"
+            className="flex size-[60px] shrink-0 items-center justify-center rounded-full bg-white text-brand-text"
             aria-hidden="true"
           >
             {card.iconNode}
           </div>
-          <p className="text-xl font-bold text-white">
+          <p className="text-xl font-bold text-ink">
             {card.number ?? String(index + 1).padStart(2, '0')}
           </p>
         </div>
-        <div className="flex flex-col gap-3 text-white">
+        <div className="flex flex-col gap-3 text-ink">
           <h3 className="text-lg font-bold leading-[1.5]">{card.title ?? ''}</h3>
           <p className="text-sm font-medium leading-[1.5]">{card.description ?? ''}</p>
         </div>
@@ -163,7 +163,7 @@ export function ServicesTabs({ tabs }: { tabs: TabData[] }) {
               onClick={() => setOpenCard(null)}
               className={(state) =>
                 state.active
-                  ? 'flex items-center rounded-[14px] bg-brand px-[18px] py-4 text-sm font-medium text-white transition-colors md:py-6'
+                  ? 'flex items-center rounded-[14px] bg-brand px-[18px] py-4 text-sm font-medium text-ink transition-colors md:py-6'
                   : 'flex items-center rounded-[14px] border border-ink/5 bg-white px-[18px] py-4 text-sm font-medium text-ink transition-colors hover:bg-brand/5 md:py-6'
               }
             >
@@ -206,7 +206,7 @@ export function ServicesTabs({ tabs }: { tabs: TabData[] }) {
                 title riding high against the circle. */}
             <div className="flex items-center gap-4">
               <div
-                className="flex size-[60px] shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand"
+                className="flex size-[60px] shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand-text"
                 aria-hidden="true"
               >
                 {detailsCard.iconNode}

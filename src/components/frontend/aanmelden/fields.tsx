@@ -105,9 +105,9 @@ export function StepIndicator({ current }: { current: number }) {
                 aria-hidden="true"
                 className={`flex size-11 shrink-0 items-center justify-center rounded-full border-2 text-base font-bold transition-colors md:size-14 ${
                   active
-                    ? 'border-brand bg-brand text-white'
+                    ? 'border-brand bg-brand text-ink'
                     : done
-                      ? 'border-brand bg-brand/10 text-brand'
+                      ? 'border-brand bg-brand/10 text-brand-text'
                       : 'border-[#eae9e6] bg-white text-ink/50'
                 }`}
               >
@@ -122,7 +122,7 @@ export function StepIndicator({ current }: { current: number }) {
             </div>
             <span
               className={`text-center text-xs font-medium leading-tight md:text-sm ${
-                active ? 'text-brand' : 'text-ink'
+                active ? 'text-brand-text' : 'text-ink'
               }`}
             >
               {step.label}
@@ -298,7 +298,7 @@ export function CheckboxField({
           onCheckedChange={onChange}
           render={<button type="button" id={id} />}
           className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md border-2 p-0 transition-colors ${
-            checked ? 'border-brand bg-brand text-white' : 'border-white bg-white'
+            checked ? 'border-brand bg-brand text-ink' : 'border-white bg-white'
           }`}
         >
           <Checkbox.Indicator>
@@ -331,7 +331,7 @@ export function PrimaryButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className="inline-flex items-center gap-2.5 rounded-pill bg-brand px-7 py-3.5 text-sm font-medium text-white transition-colors hover:bg-[#3fadb7] disabled:cursor-not-allowed disabled:opacity-60"
+      className="inline-flex items-center gap-2.5 rounded-pill bg-brand px-7 py-3.5 text-sm font-medium text-ink transition-colors hover:bg-[#3fadb7] disabled:cursor-not-allowed disabled:opacity-60"
     >
       {children}
       <ArrowRightIcon />
@@ -344,7 +344,7 @@ export function BackButton({ onClick }: { onClick: () => void }) {
     <Button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-2.5 rounded-pill border border-[#eae9e6] bg-white px-6 py-3.5 text-sm font-medium text-ink transition-colors hover:border-brand hover:text-brand"
+      className="inline-flex items-center gap-2.5 rounded-pill border border-[#eae9e6] bg-white px-6 py-3.5 text-sm font-medium text-ink transition-colors hover:border-brand hover:text-brand-text"
     >
       <ArrowLeftIcon />
       Terug
