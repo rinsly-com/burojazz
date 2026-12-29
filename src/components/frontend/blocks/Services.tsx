@@ -150,7 +150,7 @@ export function Services(props: Props) {
     <Section py="py-16 md:py-[120px]" className="flex flex-col items-center gap-12 md:gap-20">
       <div className="flex max-w-[700px] flex-col items-center gap-6">
         {eyebrow && (
-          <div className="inline-flex items-center gap-2.5 rounded-pill bg-brand/5 px-3 py-2.5 text-brand-text">
+          <div className="inline-flex items-center gap-2.5 rounded-pill bg-brand/5 px-3 py-2.5 text-brand">
             <Icon name={props.header?.icon} fallback="IconDiamond" size={14} />
             <Eyebrow>{eyebrow}</Eyebrow>
           </div>

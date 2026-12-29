@@ -42,10 +42,10 @@ export function VisionMissionAccordion({ items }: { items: AccordionItem[] }) {
                 }`
               }
             >
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand text-ink transition-colors group-data-[open]:bg-white group-data-[open]:text-brand-text">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand text-white transition-colors group-data-[open]:bg-white group-data-[open]:text-brand">
                 {item.icon}
               </span>
-              <span className="text-xl font-bold text-ink">
+              <span className="text-xl font-bold text-ink group-data-[open]:text-white">
                 {item.heading}
               </span>
             </Accordion.Trigger>
@@ -59,7 +59,7 @@ export function VisionMissionAccordion({ items }: { items: AccordionItem[] }) {
               style={(state) => ({ gridTemplateRows: state.open ? '1fr' : '0fr' })}
             >
               <div className="overflow-hidden">
-                <div className="rich-text [--rt-accent:currentColor] [--rt-heading:currentColor] px-6 pb-6 text-sm leading-[1.6] font-medium text-ink">
+                <div className="rich-text [--rt-accent:currentColor] [--rt-heading:currentColor] px-6 pb-6 text-sm leading-[1.6] font-medium text-white">
                   {item.body}
                 </div>
               </div>

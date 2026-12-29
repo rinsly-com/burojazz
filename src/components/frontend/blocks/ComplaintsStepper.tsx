@@ -184,9 +184,9 @@ export function ComplaintsStepper({
         <div
           className={`flex flex-col items-start gap-6 lg:w-[360px] lg:shrink-0 xl:w-[420px] ${stickyCol}`}
         >
-          <span className="inline-flex items-center gap-2.5 rounded-pill bg-brand/5 px-3 py-2.5 text-brand-text">
+          <span className="inline-flex items-center gap-2.5 rounded-pill bg-brand/5 px-3 py-2.5 text-brand">
             {eyebrowIcon}
-            {eyebrow && <span className="text-sm font-medium text-brand-text">{eyebrow}</span>}
+            {eyebrow && <span className="text-sm font-medium text-brand">{eyebrow}</span>}
           </span>
           {title && (
             <h2 className="font-sans text-3xl font-semibold leading-[1.2] tracking-[0.02em] text-black md:text-[40px]">
@@ -202,7 +202,7 @@ export function ComplaintsStepper({
           aria-hidden="true"
         >
           <div className="w-px flex-1 bg-gradient-to-b from-transparent to-brand/30" />
-          <div className="rounded-pill bg-[#e5f6f7] px-4 py-2 text-center text-xl font-bold text-brand-text">
+          <div className="rounded-pill bg-[#e5f6f7] px-4 py-2 text-center text-xl font-bold text-brand">
             {`Stap ${active + 1}`}
           </div>
           <div className="w-px flex-1 bg-gradient-to-b from-[#eae9e6] to-transparent" />
@@ -214,6 +214,7 @@ export function ComplaintsStepper({
           <div className={`flex flex-col gap-12 ${stepper ? 'lg:pt-[40vh] lg:pb-[30vh]' : ''}`}>
             {steps.map((step, i) => {
               const isActive = i === active
+              const dimmed = stepper && !isActive
               // In stepper mode the card is an interactive control, so render a
               // generic <div role="button"> — putting role="button" on <article>
               // overrides its implicit article role, which malforms the a11y
@@ -246,12 +247,12 @@ export function ComplaintsStepper({
                     isActive
                       ? 'border-[#f4f4f3] bg-brand bg-[linear-gradient(135deg,#7ed6dd_0%,#51c2cc_55%,#3fb0ba_100%)]'
                       : 'border-[#eae9e6] bg-white'
-                  }`}
+                  } ${dimmed ? 'opacity-40' : 'opacity-100'}`}
                 >
                   <div className="flex flex-col gap-4">
                     <h3
                       className={`text-xl font-bold leading-6 tracking-[-0.01em] ${
-                        isActive ? 'text-ink' : 'text-brand-text'
+                        isActive ? 'text-white' : 'text-brand'
                       }`}
                     >
                       {i + 1}. {step.title}
@@ -259,7 +260,7 @@ export function ComplaintsStepper({
                     {step.text && (
                       <p
                         className={`whitespace-pre-line text-sm font-medium leading-5 tracking-[-0.01em] ${
-                          isActive ? 'text-ink/85' : 'text-black/80'
+                          isActive ? 'text-white/80' : 'text-black/80'
                         }`}
                       >
                         {step.text}
@@ -272,15 +273,15 @@ export function ComplaintsStepper({
                       >
                         <div className="flex w-full items-center gap-3">
                           <span
-                            className={`flex size-8 shrink-0 items-center justify-center rounded-full ${
-                              pill.tone === 'danger' ? 'bg-[#c93b3e] text-white' : 'bg-brand text-ink'
+                            className={`flex size-8 shrink-0 items-center justify-center rounded-full text-white ${
+                              pill.tone === 'danger' ? 'bg-[#f86a6d]' : 'bg-brand'
                             }`}
                           >
                             {pill.icon}
                           </span>
                           <div
                             className={`flex flex-col gap-1 text-sm font-medium leading-5 tracking-[-0.01em] ${
-                              pill.tone === 'danger' ? 'text-[#c93b3e]' : 'text-brand-text'
+                              pill.tone === 'danger' ? 'text-[#f86a6d]' : 'text-brand'
                             }`}
                           >
                             <span>{pill.text}</span>

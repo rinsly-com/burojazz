@@ -36,7 +36,7 @@ export default function AanmeldenPage() {
     <Section py="pb-24 pt-[140px] md:pt-[180px]">
       <div className="mx-auto flex max-w-[920px] flex-col gap-8">
         <div className="flex flex-col gap-3">
-          <h1 className="font-display text-3xl font-black tracking-tight text-brand-text md:text-5xl">
+          <h1 className="font-display text-3xl font-black tracking-tight text-brand md:text-5xl">
             Direct aanmelden
           </h1>
           <p className="max-w-2xl text-sm font-medium text-ink">

@@ -66,7 +66,7 @@ export function VisionMission(props: Props) {
       <div className="flex flex-col gap-12 lg:flex-row lg:items-center lg:gap-20">
         {/* Text + accordion column */}
         <div className="flex w-full flex-col items-start gap-6 lg:max-w-[568px] lg:shrink-0">
-          <span className="inline-flex items-center justify-center gap-2.5 rounded-pill bg-brand/5 px-3 py-2.5 text-brand-text">
+          <span className="inline-flex items-center justify-center gap-2.5 rounded-pill bg-brand/5 px-3 py-2.5 text-brand">
             <Icon name={props.header?.icon} fallback="IconRocket" size={14} />
             {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
           </span>

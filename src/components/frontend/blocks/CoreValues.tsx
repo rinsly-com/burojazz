@@ -69,12 +69,12 @@ function ValueCard({ value }: { value: ValueItem }) {
       <div className="flex flex-col gap-8">
         <ValueIcon iconUrl={value.iconUrl} />
         <div className="flex flex-col">
-          <p className="text-xl font-bold text-ink transition-colors group-hover:text-ink">
+          <p className="text-xl font-bold text-ink transition-colors group-hover:text-white">
             {value.label}
           </p>
           {value.description && (
             <div className="grid grid-rows-[0fr] transition-all duration-300 group-hover:mt-3 group-hover:grid-rows-[1fr]">
-              <p className="overflow-hidden text-sm font-medium text-ink">{value.description}</p>
+              <p className="overflow-hidden text-sm font-medium text-white">{value.description}</p>
             </div>
           )}
         </div>
@@ -130,7 +130,7 @@ export function CoreValues(props: Props) {
       <Section py="py-16 md:py-24 xl:py-[120px]" className="relative">
         {/* Heading */}
         <div className="flex flex-col items-center gap-6 text-center">
-          <div className="inline-flex items-center gap-2.5 rounded-pill bg-brand/5 px-3 py-2.5 text-brand-text">
+          <div className="inline-flex items-center gap-2.5 rounded-pill bg-brand/5 px-3 py-2.5 text-brand">
             <Icon name={props.header?.icon} fallback="IconHeart" size={14} />
             {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
           </div>

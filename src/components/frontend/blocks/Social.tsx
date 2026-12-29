@@ -50,7 +50,7 @@ export function Social(props: Props) {
       <Section py="pt-16 pb-0 md:pt-28" className="relative">
         {/* Intro */}
         <div className="relative z-10 mx-auto flex max-w-[700px] flex-col items-center gap-6 text-center">
-          <div className="inline-flex items-center gap-2.5 rounded-pill bg-brand/5 px-3 py-2.5 text-brand-text">
+          <div className="inline-flex items-center gap-2.5 rounded-pill bg-brand/5 px-3 py-2.5 text-brand">
             <Icon name={props.header?.icon} fallback="IconBrandInstagram" size={14} />
             {eyebrow && <Eyebrow className="leading-none">{eyebrow}</Eyebrow>}
           </div>
@@ -125,7 +125,7 @@ export function Social(props: Props) {
                 className="h-auto w-[40%] -scale-y-100 -rotate-[34deg]"
               />
               <p className="mt-3 text-center text-[20px] font-semibold leading-[1.2] tracking-[0.02em] text-black">
-                Kijk <span className="text-brand-text">achter</span> de schermen!
+                Kijk <span className="text-brand">achter</span> de schermen!
               </p>
             </div>
           </SocialParallax>
@@ -173,9 +173,9 @@ export function Social(props: Props) {
               />
               <span className="flex min-w-0 flex-1 flex-col gap-1.5">
                 {handle && (
-                  <span className="text-[20px] font-bold leading-normal text-ink">{handle}</span>
+                  <span className="text-[20px] font-bold leading-normal text-white">{handle}</span>
                 )}
-                <span className="flex items-center gap-2.5 text-sm font-medium text-ink">
+                <span className="flex items-center gap-2.5 text-sm font-medium text-white">
                   {linkLabel}
                   <ArrowIcon />
                 </span>

@@ -35,7 +35,7 @@ export function AccordionItems({ items }: { items: AccordionListItem[] }) {
               {item.title}
               <span
                 aria-hidden
-                className="text-brand-text transition-transform duration-200 group-data-[open]:rotate-45"
+                className="text-brand transition-transform duration-200 group-data-[open]:rotate-45"
               >
                 +
               </span>

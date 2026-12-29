@@ -58,7 +58,7 @@ const OPEN_APPLICATION = {
 
 function Tag({ icon, label }: { icon: 'location' | 'clock'; label: string }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-pill bg-brand/5 px-3 py-2 text-xs font-bold text-brand-text transition-colors group-hover:bg-white/30 group-hover:text-ink">
+    <span className="inline-flex items-center gap-2 rounded-pill bg-brand/5 px-3 py-2 text-xs font-bold text-brand transition-colors group-hover:bg-white/15 group-hover:text-white">
       <Icon
         fallback={icon === 'location' ? 'IconMapPin' : 'IconClock'}
         size={16}
@@ -94,7 +94,7 @@ export function Vacancies(props: Props) {
     <Section id={fallbackSectionId(props, 'vacatures')} py="py-16 md:py-[120px]">
       {/* Header */}
       <div className="flex flex-col items-center gap-6 text-center">
-        <span className="inline-flex items-center gap-2.5 rounded-pill bg-brand/5 px-3 py-2.5 text-brand-text">
+        <span className="inline-flex items-center gap-2.5 rounded-pill bg-brand/5 px-3 py-2.5 text-brand">
           <Icon name={props.header?.icon} fallback="IconBriefcase" size={14} className="shrink-0" />
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
         </span>
@@ -155,10 +155,10 @@ export function Vacancies(props: Props) {
                   {location && <Tag icon="location" label={location} />}
                   {hours && <Tag icon="clock" label={hours} />}
                 </div>
-                <h3 className="text-lg font-bold leading-6 tracking-[-0.01em] text-[#000135] transition-colors group-hover:text-ink md:text-xl">
+                <h3 className="text-lg font-bold leading-6 tracking-[-0.01em] text-[#000135] transition-colors group-hover:text-white md:text-xl">
                   {cardTitle}
                 </h3>
-                <p className="max-w-[520px] text-sm font-medium leading-5 tracking-[-0.01em] text-[#000135]/80 transition-colors group-hover:text-ink/85">
+                <p className="max-w-[520px] text-sm font-medium leading-5 tracking-[-0.01em] text-[#000135]/80 transition-colors group-hover:text-white/80">
                   {text}
                 </p>
               </div>
@@ -167,7 +167,7 @@ export function Vacancies(props: Props) {
               <div className="relative flex items-start px-6 pb-6 md:py-8 md:pl-4 md:pr-8">
                 <span
                   aria-hidden
-                  className="inline-flex size-12 items-center justify-center rounded-full border border-transparent bg-brand text-ink transition-colors group-hover:border-ink/40 group-hover:bg-transparent"
+                  className="inline-flex size-12 items-center justify-center rounded-full border border-transparent bg-brand text-white transition-colors group-hover:border-white/60 group-hover:bg-transparent"
                 >
                   <ArrowIcon className="h-2.5 w-3" />
                 </span>
@@ -182,7 +182,7 @@ export function Vacancies(props: Props) {
           <AnchorLink
             href={openHref}
             newTab={openApp?.newTab ?? false}
-            className="inline-flex items-center gap-1.5 text-brand-text transition-colors hover:text-[#155d63]"
+            className="inline-flex items-center gap-1.5 text-brand transition-colors hover:text-[#3fadb7]"
           >
             {openLabel}
             <ArrowIcon />

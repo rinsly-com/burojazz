@@ -62,7 +62,7 @@ function FooterLink({ item }: { item: LinkItem }) {
   const label = item.label ?? ''
   if (!label) return null
   const href = hrefFor(item)
-  const className = 'text-sm font-medium leading-[1.16] tracking-[-0.01em] text-ink'
+  const className = 'text-sm font-medium leading-[1.16] tracking-[-0.01em] text-white'
   if (href !== '#') {
     return (
       <AnchorLink
@@ -79,7 +79,7 @@ function FooterLink({ item }: { item: LinkItem }) {
 
 function ColumnHeading({ children }: { children: string }) {
   return (
-    <h3 className="text-xl font-bold leading-[1.2] tracking-[-0.01em] text-ink">{children}</h3>
+    <h3 className="text-xl font-bold leading-[1.2] tracking-[-0.01em] text-white">{children}</h3>
   )
 }
 
@@ -115,7 +115,7 @@ export function SiteFooter({ footer }: Props) {
   const certificates = footer?.certificates?.length ? footer.certificates : null
 
   return (
-    <footer className="overflow-hidden bg-brand text-ink">
+    <footer className="overflow-hidden bg-brand text-white">
       <div className="mx-auto flex w-full max-w-[1512px] flex-col gap-14 px-6 pt-16 md:px-20 md:pt-20 lg:gap-[60px]">
         <div className="flex flex-col gap-6">
           {/* Top: about + link columns */}

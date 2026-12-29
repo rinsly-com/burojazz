@@ -152,7 +152,7 @@ export function Hero(props: Props) {
       <div className="relative z-10 mx-auto w-full max-w-[1512px] px-6 pb-16 pt-[130px] md:px-20 md:pt-[160px] xl:min-h-[888px] xl:px-[120px] xl:pb-24 xl:pt-[190px]">
         <div className="flex max-w-[754px] flex-col items-start gap-10">
           <div className="flex flex-col gap-6">
-            <h1 className="font-display text-[clamp(44px,8.5vw,76px)] font-black leading-[1.15] tracking-[-0.02em] text-brand-text">
+            <h1 className="font-display text-[clamp(44px,8.5vw,76px)] font-black leading-[1.15] tracking-[-0.02em] text-brand">
               {title}
             </h1>
             <p className="max-w-[504px] text-[clamp(26px,5vw,40px)] font-semibold leading-[1.2] tracking-[0.02em] text-black">

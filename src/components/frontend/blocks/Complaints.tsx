@@ -104,7 +104,7 @@ function ContactCard({ contact }: { contact: NonNullable<Props['contact']> }) {
           <a
             href={mailHref}
             aria-label={`E-mail ${contact.title ?? ''}`}
-            className="flex size-11 items-center justify-center rounded-full bg-brand/5 text-brand-text transition-transform hover:scale-105"
+            className="flex size-11 items-center justify-center rounded-full bg-brand/5 text-brand transition-transform hover:scale-105"
           >
             <Icon fallback="IconMail" size={20} />
           </a>
@@ -113,7 +113,7 @@ function ContactCard({ contact }: { contact: NonNullable<Props['contact']> }) {
           <a
             href={telHref}
             aria-label={`Bel ${contact.title ?? ''}`}
-            className="flex size-11 items-center justify-center rounded-full bg-brand/5 text-brand-text transition-transform hover:scale-105"
+            className="flex size-11 items-center justify-center rounded-full bg-brand/5 text-brand transition-transform hover:scale-105"
           >
             <Icon fallback="IconPhone" size={20} />
           </a>

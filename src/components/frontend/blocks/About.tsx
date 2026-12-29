@@ -48,7 +48,7 @@ export function About(props: Props) {
             href={`mailto:${email}`}
             className="absolute -bottom-14 left-4 flex items-center gap-6 rounded-3xl border border-ink/5 bg-white px-7 py-6 shadow-[0px_3px_16px_0px_rgba(0,0,0,0.08)] sm:left-10"
           >
-            <span className="flex size-[65px] shrink-0 items-center justify-center rounded-full bg-brand text-ink">
+            <span className="flex size-[65px] shrink-0 items-center justify-center rounded-full bg-brand text-white">
               <Icon fallback="IconMail" size={24} stroke={1.5} />
             </span>
             <span className="flex flex-col gap-2">
@@ -64,7 +64,7 @@ export function About(props: Props) {
         <div className="flex flex-col items-start gap-10 lg:gap-12">
           <div className="flex flex-col items-start gap-6">
             {eyebrow && (
-              <div className="inline-flex items-center gap-2.5 rounded-pill bg-brand/5 px-3 py-2.5 text-brand-text">
+              <div className="inline-flex items-center gap-2.5 rounded-pill bg-brand/5 px-3 py-2.5 text-brand">
                 <Icon name={props.header?.icon} fallback="IconUsers" size={14} />
                 <Eyebrow>{eyebrow}</Eyebrow>
               </div>
@@ -85,7 +85,7 @@ export function About(props: Props) {
                   <p>
                     Andres en Egbert zijn de bestuurders van Stichting Buro J.A.Z.Z. Vanuit de kern
                     van waar Buro J.A.Z.Z. voor staat –{' '}
-                    <span className="text-brand-text">{DEFAULT_BODY_HIGHLIGHT}</span> – zetten zij zich
+                    <span className="text-brand">{DEFAULT_BODY_HIGHLIGHT}</span> – zetten zij zich
                     dagelijks in voor kwalitatieve en verantwoorde zorg. Met hun jarenlange ervaring
                     als jeugdhulpverleners staan zij dicht bij de praktijk en ondersteunen zij
                     begeleiders en behandelaren in hun werk.
